@@ -32,6 +32,25 @@ function isOnScreen(el: Element, doc: Document): boolean {
   return (r.width > 0 || r.height > 0) && r.bottom > 0 && r.top < height;
 }
 
+/** The chat's visible checkboxes, read once per pass: searching the chat again for every message gets slow. */
+interface Checkboxes {
+  byRow: Map<Element, Element>; // the first one inside each message
+  beside: { el: Element; rect: DOMRect }[]; // those outside any message
+}
+
+function readCheckboxes(root: Element): Checkboxes {
+  const boxes: Checkboxes = { byRow: new Map(), beside: [] };
+  for (const el of root.querySelectorAll(SEL.checkbox)) {
+    if (!isVisible(el)) continue;
+    let row = el.closest(SEL.messageRow);
+    if (!row) boxes.beside.push({ el, rect: el.getBoundingClientRect() });
+    for (; row; row = row.parentElement?.closest(SEL.messageRow) ?? null) {
+      if (!boxes.byRow.has(row)) boxes.byRow.set(row, el);
+    }
+  }
+  return boxes;
+}
+
 /**
  * Select mode exists only inside an open chat (the login page's checkbox doesn't count), and gives
  * every message a checkbox. A poll's option checkboxes sit inside one message, so require most
@@ -39,30 +58,29 @@ function isOnScreen(el: Element, doc: Document): boolean {
  */
 export function isSelectionModeActive(doc: Document): boolean {
   const root = doc.querySelector(SEL.chatRoot);
-  if (!root) return false;
-  const boxes = [...root.querySelectorAll(SEL.checkbox)].filter(isVisible);
-  if (!boxes.length) return false;
-  if (boxes.some((b) => !b.closest(SEL.messageRow))) return true;
+  return !!root && hasSelectMode(doc, root, readCheckboxes(root));
+}
+
+function hasSelectMode(doc: Document, root: Element, boxes: Checkboxes): boolean {
+  if (boxes.beside.length) return true;
+  if (!boxes.byRow.size) return false;
   // WhatsApp draws checkboxes only on rows near the screen, so judge by the rows on screen.
   const all = [...root.querySelectorAll(SEL.messageRow)];
   const onScreen = all.filter((row) => isOnScreen(row, doc));
   const rows = onScreen.length ? onScreen : all;
-  const withBox = rows.filter((row) => boxes.some((b) => row.contains(b))).length;
+  const withBox = rows.filter((row) => boxes.byRow.has(row)).length;
   return withBox / rows.length >= 0.5;
 }
 
 /** The row's checkbox: nested inside it, else the nearest visible one beside it on screen. */
-function findControlForRow(row: Element, root: Element): Element | null {
-  const nested = [...row.querySelectorAll(SEL.checkbox)].find(isVisible);
-  if (nested) return nested;
+function findControlForRow(row: Element, boxes: Checkboxes): Element | null {
+  const nested = boxes.byRow.get(row);
+  if (nested || !boxes.beside.length) return nested ?? null;
 
   const rr = row.getBoundingClientRect();
   const center = (rr.top + rr.bottom) / 2;
   let best: { el: Element; distance: number } | null = null;
-  for (const el of root.querySelectorAll(SEL.checkbox)) {
-    const owner = el.closest(SEL.messageRow);
-    if ((owner && owner !== row) || !isVisible(el)) continue;
-    const r = el.getBoundingClientRect();
+  for (const { el, rect: r } of boxes.beside) {
     if (r.bottom < rr.top - GEOMETRY_SLACK_PX || r.top > rr.bottom + GEOMETRY_SLACK_PX) continue;
     const distance = Math.abs((r.top + r.bottom) / 2 - center);
     if (!best || distance < best.distance) best = { el, distance };
@@ -114,16 +132,17 @@ export class SelectionTracker {
 
   /** Read the visible rows' checkbox state into the persistent selection. */
   reconcile(): void {
-    this.active = isSelectionModeActive(this.doc);
     const root = this.doc.querySelector(SEL.chatRoot);
+    const boxes = root && readCheckboxes(root);
+    this.active = !!root && !!boxes && hasSelectMode(this.doc, root, boxes);
     // WhatsApp replaces #main on chat switch, so a new element means a new chat.
     if (!this.active || root !== this.root) this.ids.clear();
     this.root = root;
-    if (this.active && root) {
+    if (this.active && root && boxes) {
       const rows = [...root.querySelectorAll<HTMLElement>(SEL.messageRow)];
       for (const row of rows) {
         const id = row.dataset.id;
-        const control = id ? findControlForRow(row, root) : null;
+        const control = id ? findControlForRow(row, boxes) : null;
         const state = control ? checkedState(control) : null;
         if (state === true) this.ids.add(id!);
         else if (state === false) this.ids.delete(id!);

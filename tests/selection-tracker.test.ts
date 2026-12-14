@@ -209,3 +209,28 @@ describe("SelectionTracker", () => {
     expect(changes.map((c) => c.ids)).toEqual([[], ["A"]]);
   });
 });
+
+it("searches the chat the same number of times however many messages it has", () => {
+  const searches = (rows: number) => {
+    main().replaceChildren();
+    for (let i = 0; i < rows; i++) {
+      const { box } = nestedRow(`M${i}`, i === 0, i * 50);
+      if (i > 15) box.remove(); // WhatsApp draws checkboxes only near the screen
+    }
+    const original = Element.prototype.querySelectorAll;
+    let count = 0;
+    Element.prototype.querySelectorAll = function (this: Element, selector: string) {
+      count++;
+      return original.call(this, selector);
+    } as typeof original;
+    try {
+      const { t } = tracker();
+      t.reconcile();
+      expect(t.snapshot()).toEqual({ active: true, ids: ["M0"] });
+    } finally {
+      Element.prototype.querySelectorAll = original;
+    }
+    return count;
+  };
+  expect(searches(200)).toBe(searches(20));
+});
