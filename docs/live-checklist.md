@@ -11,13 +11,13 @@ WhatsApp Web 2.3000.1051605128 · WA-JS 4.7.2 · tested 2026-10-24 on the owner'
 | Escape in the settings menu keeps the selection | ✅ | | 2026-11-06: WhatsApp has keydown capture listeners on window and document. Escape closes the submenu, then the menu, with "1 selected" kept; with the menu closed, Escape cancels the selection as before |
 | Leaving select mode clears | ✅ | | "Cancel selection" → `{active:false, ids:[]}` |
 | Export button placement | ✅ | ✅ | in the toolbar right after Forward; summary panel above it |
-| Export button placement with a forwarded message on screen | ✅ | | 2026-12-14, WhatsApp 2.3000.1058925602: after Forward (fix: the label changed and the message's own forward icon was picked first) |
+| Export button placement with a forwarded message on screen | ✅ | ✅ | 2026-12-14, WhatsApp 2.3000.1058925602: after Forward (fix: the label changed and the message's own forward icon was picked first) |
 | Nothing selected | ✅ | | "Select at least one message first." |
 | Own messages | ✅ | ✅ | rendered as "You" |
 | Plain text with a link | ✅ | | text verbatim in chat.md |
-| Nothing leaves WhatsApp's own servers | ✅ | | 2026-12-14, WA-JS 4.8.7-alpha.0: 3 loads, two typed links and an export, no request outside `whatsapp.com`, `whatsapp.net`, `fbcdn.net` and `facebook.com` |
-| Typing a link keeps the chat open | ✅ | | 2026-12-14, WhatsApp 2.3000.1058925602, WA-JS 4.8.7-alpha.0: typed or restored as a draft on 5 loads, never sent; WhatsApp's own preview shows. With 4.7.2 the chat went blank |
-| Document not downloaded yet | ✅ | | 2026-12-14, WA-JS 4.8.7-alpha.0: ZIP with the 25 222-byte file, no problems |
+| Nothing leaves WhatsApp's own servers | ✅ | ✅ | 2026-12-14, WA-JS 4.8.7-alpha.0: 3 loads, two typed links and an export, no request outside `whatsapp.com`, `whatsapp.net`, `fbcdn.net` and `facebook.com` |
+| Typing a link keeps the chat open | ✅ | ✅ | 2026-12-14, WhatsApp 2.3000.1058925602, WA-JS 4.8.7-alpha.0: typed or restored as a draft on 5 loads, never sent; WhatsApp's own preview shows. With 4.7.2 the chat went blank |
+| Document not downloaded yet | ✅ | ✅ | 2026-12-14, WA-JS 4.8.7-alpha.0: ZIP with the 25 222-byte file, no problems |
 | Forwarded message | ✅ | ✅ | `_↪ Forwarded_` label |
 | Image with caption | ✅ | ✅ | caption above `![](media/001-photo.jpg)`; 972×646 JPEG, 102 764 bytes |
 | Voice note | ✅ | ✅ | `🎤 [voice note, 0:03]`; valid Ogg/Opus, 7 623 bytes |
@@ -39,6 +39,7 @@ WhatsApp Web 2.3000.1051605128 · WA-JS 4.7.2 · tested 2026-10-24 on the owner'
 
 ## Firefox notes
 
+- 2026-12-14, Firefox 161.0.1, 0.1.1 (WA-JS 4.8.7-alpha.0): no request outside WhatsApp's servers on 2 loads. 0.1.0 (WA-JS 4.7.2) in the same session contacted analytics.google.com on 1 of 3.
 - The owner's Firefox export (2026-10-24 11:53) gave 10 messages and 0 problems. Media: 1280×963 + 972×646 JPEG, 2 Ogg/Opus voice notes, a 2.8 MB MP4, a 21.9 MB PDF.
 - Found and fixed in Firefox:
   - the button floated on the first tick
