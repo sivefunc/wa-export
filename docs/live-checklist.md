@@ -14,6 +14,7 @@ WhatsApp Web 2.3000.1051605128 · WA-JS 4.7.2 · tested 2026-10-24 on the owner'
 | Nothing selected | ✅ | | "Select at least one message first." |
 | Own messages | ✅ | ✅ | rendered as "You" |
 | Plain text with a link | ✅ | | text verbatim in chat.md |
+| Nothing leaves WhatsApp's own servers | ✅ | | 2026-12-14, WA-JS 4.8.7-alpha.0: 3 loads, two typed links and an export, no request outside `whatsapp.com`, `whatsapp.net`, `fbcdn.net` and `facebook.com` |
 | Typing a link keeps the chat open | ✅ | | 2026-12-14, WhatsApp 2.3000.1058925602, WA-JS 4.8.7-alpha.0: typed or restored as a draft on 5 loads, never sent; WhatsApp's own preview shows. With 4.7.2 the chat went blank |
 | Document not downloaded yet | ✅ | | 2026-12-14, WA-JS 4.8.7-alpha.0: ZIP with the 25 222-byte file, no problems |
 | Forwarded message | ✅ | ✅ | `_↪ Forwarded_` label |

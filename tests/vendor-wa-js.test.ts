@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { NODE_ONLY_EVAL, vendorWaJs } from "../scripts/build/vendor-wa-js";
+import { NO_ANALYTICS, NODE_ONLY_EVAL, vendorWaJs } from "../scripts/build/vendor-wa-js";
 
 const LICENSE_LINE = "/*! For license information please see wppconnect-wa.js.LICENSE.txt */";
 
@@ -27,7 +27,16 @@ describe("vendorWaJs", () => {
     const real = readFileSync("node_modules/@wppconnect/wa-js/dist/wppconnect-wa.js", "utf8");
     const out = vendorWaJs(real);
     expect(out).not.toMatch(/\beval\(|\bnew Function\(|(?<![\w$])Function\(/);
-    expect(out.length - real.length).toBeLessThan(400);
+    expect(out.length - real.length).toBeLessThan(500);
+  });
+
+  it("turns WA-JS's Google Analytics off before the bundle runs", () => {
+    // Live 2026-12-14: without this, every load sent a ping to analytics.google.com.
+    const real = readFileSync("node_modules/@wppconnect/wa-js/dist/wppconnect-wa.js", "utf8");
+    expect(real).toContain("disableGoogleAnalytics"); // if WA-JS renames the setting, this line does nothing
+    const out = vendorWaJs(real);
+    expect(out.indexOf(NO_ANALYTICS)).toBeGreaterThan(0);
+    expect(out.indexOf(NO_ANALYTICS)).toBeLessThan(out.indexOf("(()=>{"));
   });
 
   it("leaves WhatsApp's own link preview alone", () => {
