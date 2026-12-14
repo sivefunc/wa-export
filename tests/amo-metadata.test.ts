@@ -16,4 +16,10 @@ describe("amoMetadata", () => {
     expect(() => amoMetadata(" \n", "intro\n---\nnotes")).toThrow(/empty/);
     expect(() => amoMetadata("notes", "no line here")).toThrow(/nothing below/);
   });
+
+  it("stops the release when Firefox Add-ons would refuse a text for its length", () => {
+    expect(() => amoMetadata("notes", `intro\n---\n${"x".repeat(3001)}`)).toThrow(/reviewer notes have 3001/);
+    expect(() => amoMetadata("x".repeat(3001), "intro\n---\nnotes")).toThrow(/release notes have 3001/);
+    expect(() => amoMetadata("notes", `intro\n---\n${"x".repeat(3000)}`)).not.toThrow();
+  });
 });
