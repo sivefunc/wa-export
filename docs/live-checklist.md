@@ -11,6 +11,7 @@ WhatsApp Web 2.3000.1051605128 · WA-JS 4.7.2 · tested 2026-10-24 on the owner'
 | Escape in the settings menu keeps the selection | ✅ | | 2026-11-06: WhatsApp has keydown capture listeners on window and document. Escape closes the submenu, then the menu, with "1 selected" kept; with the menu closed, Escape cancels the selection as before |
 | Leaving select mode clears | ✅ | | "Cancel selection" → `{active:false, ids:[]}` |
 | Export button placement | ✅ | ✅ | in the toolbar right after Forward; summary panel above it |
+| Export button placement with a forwarded message on screen | ✅ | | 2026-12-14, WhatsApp 2.3000.1058925602: after Forward (fix: the label changed and the message's own forward icon was picked first) |
 | Nothing selected | ✅ | | "Select at least one message first." |
 | Own messages | ✅ | ✅ | rendered as "You" |
 | Plain text with a link | ✅ | | text verbatim in chat.md |
