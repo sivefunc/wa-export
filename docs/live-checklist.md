@@ -39,7 +39,7 @@ WhatsApp Web 2.3000.1051605128 · WA-JS 4.7.2 · tested 2026-10-24 on the owner'
 
 ## Firefox notes
 
-- 2026-12-14, Firefox 161.0.1, 0.1.1 (WA-JS 4.8.7-alpha.0): no request outside WhatsApp's servers on 2 loads. 0.1.0 (WA-JS 4.7.2) in the same session contacted analytics.google.com on 1 of 3.
+- 2026-12-14, Firefox 161.0.1, 0.1.1 (never published; same code as 0.1.2 except the icon): no request outside WhatsApp's servers on 2 loads. 0.1.0 (WA-JS 4.7.2) in the same session contacted analytics.google.com on 1 of 3.
 - The owner's Firefox export (2026-10-24 11:53) gave 10 messages and 0 problems. Media: 1280×963 + 972×646 JPEG, 2 Ogg/Opus voice notes, a 2.8 MB MP4, a 21.9 MB PDF.
 - Found and fixed in Firefox:
   - the button floated on the first tick
