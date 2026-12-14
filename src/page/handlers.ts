@@ -99,14 +99,25 @@ class NotInOpenChat extends Error {
   }
 }
 
+/** Group WhatsApp's loaded messages by a key in one pass: scanning them all per message gets slow. */
+function loadedBy(wpp: WppLike, wanted: Iterable<string>, keyOf: (m: any) => unknown): Map<string, any[]> {
+  const groups = new Map<string, any[]>([...wanted].map((key) => [key, []]));
+  if (groups.size) for (const m of wpp.whatsapp.MsgStore.getModelsArray()) groups.get(keyOf(m) as string)?.push(m);
+  return groups;
+}
+
 /**
- * The DOM only carries the bare message id (since 2026). Find the full serialized key in the
- * open chat's messages. Already-serialized ids ("true_…"/"false_…") pass through.
+ * The DOM only carries the bare message id (since 2026). Returns a lookup of the full serialized key in
+ * the open chat's messages. Already-serialized ids ("true_…"/"false_…") pass through.
  */
-function serializedIdFor(wpp: WppLike, domId: string): string {
-  if (/^(true|false)_/.test(domId)) return domId;
+function serializedIds(wpp: WppLike, domIds: string[]): (domId: string) => string {
+  const isSerialized = (id: string) => /^(true|false)_/.test(id);
   const chatId = idToString(wpp.chat.getActiveChat()?.id);
-  const candidates = wpp.whatsapp.MsgStore.getModelsArray().filter((m) => m?.id?.id === domId);
+  const loaded = loadedBy(wpp, domIds.filter((id) => !isSerialized(id)), (m) => m?.id?.id);
+  return (domId) => (isSerialized(domId) ? domId : serializedIdAmong(loaded.get(domId) ?? [], chatId));
+}
+
+function serializedIdAmong(candidates: any[], chatId: string | null): string {
   // Prefer the open chat; a lone match is still ours (older messages of a chat moved to @lid keep an @c.us remote).
   const model = candidates.find((m) => idToString(m.id.remote) === chatId) ?? (candidates.length === 1 ? candidates[0] : undefined);
   const serialized = model ? idToString(model.id) : null;
@@ -121,13 +132,6 @@ function albumIdOf(raw: any): string | null {
   return null;
 }
 
-function albumPhotos(wpp: WppLike, albumId: string): any[] {
-  const chatId = idToString(wpp.chat.getActiveChat()?.id);
-  return wpp.whatsapp.MsgStore.getModelsArray().filter(
-    (m) => m?.associationType === "MEDIA_ALBUM" && m.parentMsgKey?.id === albumId && idToString(m.id?.remote) === chatId,
-  );
-}
-
 /** The DOM shows an album as one row; selecting it means every photo in it, each once. */
 function expandAlbums(wpp: WppLike, found: { id: string; raw: any }[]): { id: string; raw: any }[] {
   const out: { id: string; raw: any }[] = [];
@@ -137,9 +141,12 @@ function expandAlbums(wpp: WppLike, found: { id: string; raw: any }[]): { id: st
     seen.add(id);
     out.push({ id, raw });
   };
+  const chatId = idToString(wpp.chat.getActiveChat()?.id);
+  const albumIds = new Set(found.map((item) => albumIdOf(item.raw)).filter((id): id is string => !!id));
+  const photosOf = loadedBy(wpp, albumIds, (m) => (m?.associationType === "MEDIA_ALBUM" ? m.parentMsgKey?.id : null));
   for (const item of found) {
     const albumId = albumIdOf(item.raw);
-    const photos = albumId ? albumPhotos(wpp, albumId) : [];
+    const photos = (albumId && photosOf.get(albumId)?.filter((m) => idToString(m.id?.remote) === chatId)) || [];
     if (photos.length) photos.forEach((p) => add(p.id.id, p));
     else add(item.id, item.raw);
   }
@@ -210,7 +217,8 @@ export function createHandlers(
 
     async GET_MESSAGES({ ids }) {
       const wpp = await ready();
-      const settled = await Promise.allSettled(ids.map(async (id) => wpp.chat.getMessageById(serializedIdFor(wpp, id))));
+      const serializedId = serializedIds(wpp, ids);
+      const settled = await Promise.allSettled(ids.map(async (id) => wpp.chat.getMessageById(serializedId(id))));
 
       const found: { id: string; raw: any }[] = [];
       const failures: { id: string; code: "message_not_found"; detail: string }[] = [];
@@ -251,7 +259,7 @@ export function createHandlers(
 
     async GET_MEDIA({ id }) {
       const wpp = await ready();
-      const key = serializedIdFor(wpp, id);
+      const key = serializedIds(wpp, [id])(id);
       const raw = await wpp.chat.getMessageById(key);
       if (raw?.isViewOnce) throw new RpcError("view_once", "View-once media is not exported");
       if (isExpiredMediaStage(raw?.mediaData?.mediaStage)) {

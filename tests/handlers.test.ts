@@ -108,6 +108,20 @@ describe("handlers", () => {
     expect(res.messages[0].type).toBe("ptt");
   });
 
+  it("reads WhatsApp's loaded messages once per batch, not once per message", async () => {
+    const ids = Array.from({ length: 50 }, (_, i) => `M${i}`);
+    const store = ids.map((id) => storeModel(id, "self@lid"));
+    const wpp = fakeWpp(Object.fromEntries(store.map((m) => [m.id.$1, { ...raw.chatText, id: m.id }])), {}, store);
+    const handlers = createHandlers(() => wpp);
+    const scans = vi.spyOn(wpp.whatsapp.MsgStore, "getModelsArray");
+    const readWith = async (batch: string[]) => {
+      scans.mockClear();
+      expect((await handlers.GET_MESSAGES({ ids: batch })).messages.map((m) => m.id)).toEqual(batch);
+      return scans.mock.calls.length;
+    };
+    expect(await readWith(ids)).toBe(await readWith(ids.slice(0, 1)));
+  });
+
   describe("albums", () => {
     // Live 2026-10-24: an album is a type "album" message; its photos carry
     // associationType "MEDIA_ALBUM" and parentMsgKey → the album. The DOM row shows one photo's id.
