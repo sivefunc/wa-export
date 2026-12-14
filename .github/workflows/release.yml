@@ -54,6 +54,8 @@ jobs:
 
       - run: pnpm build
       - run: pnpm zip
+      # Needs docs/releases/<version>.md; fails here, before any upload, if it's missing.
+      - run: node scripts/release/amo-metadata.mjs .output/amo-metadata.json
 
       - name: Upload to the stores
         env:
@@ -66,7 +68,7 @@ jobs:
           FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
           FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
         run: |
-          args=(--firefox-zip ".output/wa-export-$VERSION-firefox.zip" --firefox-sources-zip ".output/wa-export-$VERSION-sources.zip")
+          args=(--firefox-zip ".output/wa-export-$VERSION-firefox.zip" --firefox-sources-zip ".output/wa-export-$VERSION-sources.zip" --firefox-amo-metadata-file .output/amo-metadata.json)
           # Chrome joins once its listing exists and the CHROME_EXTENSION_ID variable is set.
           if [ -n "$CHROME_EXTENSION_ID" ]; then
             args+=(--chrome-zip ".output/wa-export-$VERSION-chrome.zip")
@@ -83,7 +85,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+          gh release create "$GITHUB_REF_NAME" --verify-tag --notes-file "docs/releases/$VERSION.md" --generate-notes \
             ".output/wa-export-$VERSION-chrome.zip" \
             ".output/wa-export-$VERSION-firefox.zip" \
             ".output/wa-export-$VERSION-sources.zip"

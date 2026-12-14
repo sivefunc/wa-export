@@ -11,6 +11,10 @@ Store. Pushing a `v*` tag does four things:
 
 ## Release a version
 
+First write `docs/releases/<version>.md`: what changed, in plain words. Firefox Add-ons shows it to users and
+the GitHub Release starts with it. Mozilla's reviewers get the notes from
+[amo-reviewer-notes.md](amo-reviewer-notes.md), so update those if the bundled libraries changed. Commit, then:
+
 ```sh
 pnpm version patch -m "chore: release v%s"   # or minor / major: bumps package.json, commits, tags vX.Y.Z
 git push --follow-tags

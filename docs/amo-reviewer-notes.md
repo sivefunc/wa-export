@@ -1,7 +1,7 @@
 # Notes for Firefox Add-ons reviewers
 
-Paste the section below into **Notes to Reviewer** when submitting a version on AMO. Update the
-version numbers when WA-JS or fflate change.
+The release workflow sends the section below to Mozilla's reviewers with each version (by hand: paste it
+into **Notes to Reviewer**). Update the version numbers when WA-JS or fflate change.
 
 ---
 
