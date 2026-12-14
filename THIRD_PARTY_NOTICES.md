@@ -2,7 +2,7 @@
 
 This extension bundles the following third-party software.
 
-## @wppconnect/wa-js 4.7.2
+## @wppconnect/wa-js 4.8.7-alpha.0
 
 https://github.com/wppconnect-team/wa-js. Bundled as `vendor/wppconnect-wa.js`; its own bundled-dependency notices are in `vendor/wppconnect-wa.js.LICENSE.txt`.
 

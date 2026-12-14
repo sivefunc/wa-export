@@ -26,8 +26,13 @@ The output is `.output/firefox-mv3/`, which matches the uploaded package.
 
 **Third-party code:**
 
-- `vendor/wppconnect-wa.js` is `dist/wppconnect-wa.js` from npm `@wppconnect/wa-js` 4.7.2
-  (Apache-2.0, https://github.com/wppconnect-team/wa-js), copied by `wxt.config.ts` with one change:
+- `vendor/wppconnect-wa.js` is `dist/wppconnect-wa.js` from `@wppconnect/wa-js` 4.8.7-alpha.0
+  (Apache-2.0, https://github.com/wppconnect-team/wa-js), copied by `wxt.config.ts` with one change.
+  That version is the project's nightly build of commit `0ecf8f6821717e9b8c0bb2ff094587939601da66`, not
+  an npm release: it has a fix (their #3832) that no release has yet. The nightly download is replaced on
+  every upstream push, so the sources include the exact package, unmodified:
+  `vendor/wppconnect-wa-js-4.8.7-alpha.0-0ecf8f68.tgz`
+  (SHA-256 `7d78ad643f55fac10bf5ee4ae574f43e8f943563228602ddb77715ef057a6ac8`). The change:
   `scripts/build/vendor-wa-js.ts` replaces a Node-only `eval("require")("stream")` in its file-type
   detection with the `ReferenceError` that eval throws in a browser, so behaviour is unchanged and the
   file has no eval. A notice at the top of the file says so. It runs in the
