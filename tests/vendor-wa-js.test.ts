@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { NODE_ONLY_EVAL, vendorWaJs } from "../scripts/build/vendor-wa-js";
+import { NO_ANALYTICS, NODE_ONLY_EVAL, vendorWaJs } from "../scripts/build/vendor-wa-js";
 
 const LICENSE_LINE = "/*! For license information please see wppconnect-wa.js.LICENSE.txt */";
 
@@ -23,10 +23,28 @@ describe("vendorWaJs", () => {
     expect(() => vendorWaJs(`${LICENSE_LINE}\n${NODE_ONLY_EVAL};${NODE_ONLY_EVAL}`)).toThrow(/expected exactly 1/);
   });
 
-  it("finds exactly that eval in the real WA-JS 4.7.2 and leaves no other", () => {
+  it("finds exactly that eval in the real WA-JS and leaves no other", () => {
     const real = readFileSync("node_modules/@wppconnect/wa-js/dist/wppconnect-wa.js", "utf8");
     const out = vendorWaJs(real);
     expect(out).not.toMatch(/\beval\(|\bnew Function\(|(?<![\w$])Function\(/);
-    expect(out.length - real.length).toBeLessThan(400);
+    expect(out.length - real.length).toBeLessThan(500);
+  });
+
+  it("turns WA-JS's Google Analytics off before the bundle runs", () => {
+    // Live 2026-12-14: without this, every load sent a ping to analytics.google.com.
+    const real = readFileSync("node_modules/@wppconnect/wa-js/dist/wppconnect-wa.js", "utf8");
+    expect(real).toContain("disableGoogleAnalytics"); // if WA-JS renames the setting, this line does nothing
+    const out = vendorWaJs(real);
+    expect(out.indexOf(NO_ANALYTICS)).toBeGreaterThan(0);
+    expect(out.indexOf(NO_ANALYTICS)).toBeLessThan(out.indexOf("(()=>{"));
+  });
+
+  it("leaves WhatsApp's own link preview alone", () => {
+    // WA-JS 4.7.2 to 4.8.6 replaced it with one that asks third-party preview servers. Live 2026-12-14 on
+    // WhatsApp 2.3000.1058925602 with 4.7.2: typing a link blanked the chat (wppconnect-team/wa-js#3830);
+    // WhatsApp's CSP blocked the requests.
+    const real = readFileSync("node_modules/@wppconnect/wa-js/dist/wppconnect-wa.js", "utf8");
+    expect(real).toContain("genMinimalLinkPreview"); // if the name is gone, the check below proves nothing
+    expect(real).not.toMatch(/wrapModuleFunction\)?\(\w+\.genMinimalLinkPreview/);
   });
 });

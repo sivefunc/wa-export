@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@wppconnect/wa-js':
-        specifier: 4.7.2
-        version: 4.7.2
+        specifier: file:vendor/wppconnect-wa-js-4.8.7-alpha.0-0ecf8f68.tgz
+        version: file:vendor/wppconnect-wa-js-4.8.7-alpha.0-0ecf8f68.tgz
       fflate:
         specifier: 0.8.3
         version: 0.8.3
@@ -537,8 +537,9 @@ packages:
   '@webext-core/match-patterns@2.0.0':
     resolution: {integrity: sha512-EsyMMKfQuSE4rWCjP/TifwvUWlhC/OhiGn5OK3p9F0d57UmtLib0nzguzPKyxM1/kZV7SkE+jYXkE8gsdPRLmw==}
 
-  '@wppconnect/wa-js@4.7.2':
-    resolution: {integrity: sha512-9CGQcqd4TacoPq4uTDsqBtKWwUHdMeucG8C2wlSE6x786HCbc5f1tE7vHUTmPsXlXEITpmVZhtur5R+ua7tI9Q==}
+  '@wppconnect/wa-js@file:vendor/wppconnect-wa-js-4.8.7-alpha.0-0ecf8f68.tgz':
+    resolution: {integrity: sha512-hkUJ1jyhgM/tbzHVm/5vBNqogRuFKZKhNxHleURfQfwnnl98dzUF6WPGM/E8/rdP3jmjxkQMNM7KvDgJL/GkeQ==, tarball: file:vendor/wppconnect-wa-js-4.8.7-alpha.0-0ecf8f68.tgz}
+    version: 4.8.7-alpha.0
     engines: {whatsapp-web: '>=2.3000.1038792969-alpha'}
 
   '@wxt-dev/browser@0.3.6':
@@ -2617,7 +2618,7 @@ snapshots:
 
   '@webext-core/match-patterns@2.0.0': {}
 
-  '@wppconnect/wa-js@4.7.2': {}
+  '@wppconnect/wa-js@file:vendor/wppconnect-wa-js-4.8.7-alpha.0-0ecf8f68.tgz': {}
 
   '@wxt-dev/browser@0.3.6':
     dependencies:

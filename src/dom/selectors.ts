@@ -9,11 +9,13 @@
 //   2026-11-06: WhatsApp draws these only on rows near the screen (14 checkboxes for 48 loaded rows).
 // - The selection toolbar has buttons aria-label "Cancel selection", "Star", "Delete",
 //   "Forward messages", "Download"; icons are <svg><title>ic-fast-forward</title></svg>, not data-icon.
+//   2026-12-14 (2.3000.1058925602): the label is now "Forward", and a forwarded message's "Forwarded" mark
+//   has the same icon, so look outside message rows.
 // - The "N selected" counter is a leaf <span aria-live="polite">.
 export const SEL = {
   messageRow: ['[data-testid^="conv-msg-"][data-id]', '[data-id^="true_"]', '[data-id^="false_"]'].join(","),
   checkbox: ['input[type="checkbox"]', '[role="checkbox"]'].join(","),
   chatRoot: "#main",
-  forwardButton: 'button[aria-label="Forward messages"], [role="button"][aria-label="Forward messages"]',
+  forwardButton: ["Forward messages", "Forward"].flatMap((l) => [`button[aria-label="${l}"]`, `[role="button"][aria-label="${l}"]`]).join(","),
   forwardIconTitle: "ic-fast-forward",
 };

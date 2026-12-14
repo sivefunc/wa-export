@@ -35,6 +35,22 @@ describe("findForwardButton", () => {
     document.body.innerHTML = `<button aria-label="Reenviar mensajes"><svg><title>ic-fast-forward</title></svg></button>`;
     expect(findForwardButton(document)).toBe(document.querySelector("button"));
   });
+
+  it.each(["Forward", "Reenviar"])("skips the forward icons inside messages (toolbar label %s)", (label) => {
+    // Observed 2026-12-14: a forwarded message shows the same icon in its "Forwarded" mark, not in a button.
+    document.body.innerHTML = `
+      <div id="main">
+        <div data-testid="conv-msg-A1" data-id="A1">
+          <span><svg><title>ic-fast-forward</title></svg></span>
+          <button aria-label="${label}"><svg><title>ic-fast-forward</title></svg></button>
+        </div>
+        <div class="bar">
+          <button aria-label="Cancel selection"></button>
+          <button id="toolbar-forward" aria-label="${label}"><svg><title>ic-fast-forward</title></svg></button>
+        </div>
+      </div>`;
+    expect(findForwardButton(document)?.id).toBe("toolbar-forward");
+  });
 });
 
 describe("mountExportUi", () => {

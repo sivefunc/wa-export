@@ -2,11 +2,11 @@
 
 This extension bundles the following third-party software.
 
-## @wppconnect/wa-js 4.7.2
+## @wppconnect/wa-js 4.8.7-alpha.0
 
 https://github.com/wppconnect-team/wa-js. Bundled as `vendor/wppconnect-wa.js`; its own bundled-dependency notices are in `vendor/wppconnect-wa.js.LICENSE.txt`.
 
-**Modified:** the build replaces one Node-only `eval("require")("stream")` with the `ReferenceError` it throws in a browser, and adds a notice saying so at the top of the file. See `scripts/build/vendor-wa-js.ts`. Nothing else is changed.
+**Modified:** the build replaces one Node-only `eval("require")("stream")` with the `ReferenceError` it throws in a browser, turns off WA-JS's Google Analytics reporting with a line above the bundle, and adds a notice saying so at the top of the file. See `scripts/build/vendor-wa-js.ts`. Nothing else is changed.
 
 ```
                                  Apache License
