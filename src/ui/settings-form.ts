@@ -1,5 +1,6 @@
 import { orderings } from "../export/orderings";
 import { writerCatalog } from "../export/writers/catalog";
+import { t } from "../i18n";
 import { CUSTOM_QUALITY, longImageChoices, qualityChoices, themeChoices, type Settings } from "../settings";
 import type { Builder } from "./dom";
 
@@ -12,15 +13,15 @@ function select(el: Builder, name: keyof Settings, label: string, entries: { id:
 /** The settings pickers for the options page, built as DOM. */
 export function settingsFields(el: Builder, s: Settings): HTMLElement[] {
   return [
-    select(el, "format", "Export format", Object.values(writerCatalog), s.format),
-    select(el, "order", "Message order", Object.values(orderings), s.order),
-    select(el, "theme", "Theme (HTML, PDF and images)", Object.values(themeChoices), s.theme),
-    select(el, "longImages", "Long images (PNG and JPEG)", Object.values(longImageChoices), s.longImages),
-    select(el, "quality", "Quality (PDF, PNG and JPEG)", Object.values(qualityChoices), s.quality),
+    select(el, "format", t().formatField, Object.values(writerCatalog), s.format),
+    select(el, "order", t().orderField, Object.values(orderings), s.order),
+    select(el, "theme", t().themeField, Object.values(themeChoices), s.theme),
+    select(el, "longImages", t().longImagesField, Object.values(longImageChoices), s.longImages),
+    select(el, "quality", t().qualityField, Object.values(qualityChoices), s.quality),
     el(
       "label",
       {},
-      "Custom quality (%)",
+      t().customQualityField,
       el("input", { type: "number", name: "customQuality", min: CUSTOM_QUALITY.min, max: CUSTOM_QUALITY.max, step: CUSTOM_QUALITY.step, value: s.customQuality }),
     ),
   ];

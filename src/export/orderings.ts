@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type { WaMessage } from "../types";
 
 export interface Ordering {
@@ -10,8 +11,12 @@ export interface Ordering {
 export const orderings: Record<string, Ordering> = {
   date: {
     id: "date",
-    label: "By date sent (oldest first)",
-    shortLabel: "Oldest first",
+    get label() {
+      return t().orders.date.label;
+    },
+    get shortLabel() {
+      return t().orders.date.shortLabel;
+    },
     compare: (a, b) => (a.timestamp ?? Infinity) - (b.timestamp ?? Infinity) || 0,
   },
 };

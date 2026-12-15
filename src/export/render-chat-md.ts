@@ -1,16 +1,17 @@
+import { en, type Messages } from "../i18n";
 import type { ExportBundle, ExportRecord } from "../types";
 import { whatsappToMarkdown } from "./markdown";
 import { mediaKindLabel, problemText } from "./problems";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export function formatLocal(tsSeconds: number | null): string {
-  if (tsSeconds == null) return "unknown time";
+export function formatLocal(tsSeconds: number | null, m: Messages = en): string {
+  if (tsSeconds == null) return m.unknownTime;
   const d = new Date(tsSeconds * 1000);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-const senderOf = (r: ExportRecord) => (r.fromMe ? "You" : r.sender.name || r.sender.jid || "Unknown");
+const senderOf = (r: ExportRecord, m: Messages = en) => (r.fromMe ? m.you : r.sender.name || r.sender.jid || m.unknown);
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const quote = (text: string) => text.split("\n").map((line) => (line ? `> ${line}` : ">")).join("\n");
 
@@ -75,15 +76,19 @@ function renderMessage(r: ExportRecord): string {
   return parts.join("\n\n");
 }
 
-/** One plain-language line per problem, shared by chat.md and the summary in WhatsApp. */
-export function problemLines(b: ExportBundle): string[] {
+/**
+ * One plain-language line per problem, for chat.md (always English: programs read it), and in the user's
+ * language for the summary in WhatsApp and the HTML, PDF and image exports.
+ */
+export function problemLines(b: ExportBundle, m: Messages = en): string[] {
   const byId = new Map(b.records.map((r) => [r.id, r]));
   return b.problems.map((p) => {
     const r = p.messageId ? byId.get(p.messageId) : undefined;
-    if (!r) return `Message ${p.messageId ?? "unknown"}: ${problemText(p)}`;
-    if (p.code === "unsupported_type") return `${senderOf(r)} at ${formatLocal(r.timestamp)}: ${p.detail} message ${problemText(p)}`;
+    if (!r) return m.problemUnknownMessage(p.messageId ?? "unknown", problemText(p, m));
+    const [who, when] = [senderOf(r, m), formatLocal(r.timestamp, m)];
+    if (p.code === "unsupported_type") return m.problemUnsupported(who, when, p.detail ?? r.type, problemText(p, m));
     const file = r.media?.filename ? ` ${r.media.filename}` : "";
-    return `${senderOf(r)} at ${formatLocal(r.timestamp)}: ${mediaKindLabel(r.media?.kind)}${file} ${problemText(p)}`;
+    return m.problemMedia(who, when, mediaKindLabel(r.media?.kind, m), file, problemText(p, m));
   });
 }
 

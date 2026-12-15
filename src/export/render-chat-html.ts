@@ -1,5 +1,6 @@
 // The HTML export: one self-contained page that looks like WhatsApp Web. Media bytes are not part of the
 // markup; the page carries placeholders (a media path or an avatar jid) that the writer fills with base64 blocks.
+import { t } from "../i18n";
 import type { ExportBundle, ExportRecord, MediaKind } from "../types";
 import { mediaKindLabel, problemText } from "./problems";
 import { problemLines } from "./render-chat-md";
@@ -43,7 +44,6 @@ const KIND_ICONS: Record<MediaKind, string> = {
 const NAME_COLORS = ["#d6336c", "#1f7aec", "#00a884", "#e67700", "#7048e8", "#0b8a9c", "#c2255c", "#5c940d", "#ae3ec9", "#e8590c", "#1971c2", "#2b8a3e"];
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 function colorFor(key: string): string {
   let h = 0;
@@ -63,7 +63,7 @@ function formatDuration(sec: number): string {
 const senderKey = (r: ExportRecord) => (r.fromMe ? "me" : r.sender.jid || r.sender.name || "unknown");
 // Quotes only carry the sender's name, so names pick the color; a bubble and a reply to it then match.
 const colorKey = (r: ExportRecord) => r.sender.name || senderKey(r);
-const senderName = (r: ExportRecord) => (r.fromMe ? "You" : r.sender.name || r.sender.jid || "Unknown");
+const senderName = (r: ExportRecord) => (r.fromMe ? t().you : r.sender.name || r.sender.jid || t().unknown);
 
 /** For documents WhatsApp stores the filename as the caption; don't print it twice. */
 function visibleText(r: ExportRecord): string {
@@ -92,7 +92,7 @@ export function renderChatHtml(b: ExportBundle, o: HtmlOptions = {}): HtmlPart[]
   const push = (s: string) => parts.push(s);
 
   push(`<!doctype html>
-<html lang="${escapeHtml(o.locale ?? "en")}">
+<html lang="${escapeHtml(o.locale ?? t().lang)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -153,6 +153,7 @@ function waveHtml(seed: string): string {
 }
 
 function buildChat(b: ExportBundle, o: HtmlOptions, src: Source): ChatPieces {
+  const words = t();
   const dayOf = (ts: number) => new Date(ts * 1000).toLocaleDateString(o.locale, { day: "numeric", month: "long", year: "numeric" });
   const timeOf = (ts: number | null) =>
     ts == null ? "" : new Date(ts * 1000).toLocaleTimeString(o.locale, { hour: "2-digit", minute: "2-digit" });
@@ -180,7 +181,7 @@ function buildChat(b: ExportBundle, o: HtmlOptions, src: Source): ChatPieces {
         `<span class="doc-info"><span class="doc-name">${escapeHtml(name)}</span>` +
         `<span class="doc-meta">${escapeHtml(ext)} · ${formatSize(m.size)}</span></span>`;
       if (src.snapshot) return `<div class="doc">${inner}</div>`;
-      return `<a class="doc" ${src.attrs("media", m.path, m.mime)} download="${escapeHtml(name)}" title="Download">${inner}</a>`;
+      return `<a class="doc" ${src.attrs("media", m.path, m.mime)} download="${escapeHtml(name)}" title="${escapeHtml(words.download)}">${inner}</a>`;
     }
     if (src.snapshot && (kind === "voice" || kind === "audio")) {
       return `<div class="audio still"><span class="audio-icon">${KIND_ICONS[kind]}</span><span class="play-icon">▶</span>${waveHtml(r.id)}<span class="dur">${dur}</span></div>`;
@@ -191,12 +192,12 @@ function buildChat(b: ExportBundle, o: HtmlOptions, src: Source): ChatPieces {
       return `<div class="video still">${still}<span class="play">▶</span>${dur ? `<span class="vdur">🎥 ${dur}</span>` : ""}</div>`;
     }
     const data = src.attrs("media", m.path, m.mime);
-    if (!data) return `<div class="missing">${KIND_ICONS[kind]} ${escapeHtml(mediaKindLabel(kind))}</div>`;
+    if (!data) return `<div class="missing">${KIND_ICONS[kind]} ${escapeHtml(mediaKindLabel(kind, words))}</div>`;
     switch (kind) {
       case "image":
-        return `<img class="photo" ${data} alt="Photo">`;
+        return `<img class="photo" ${data} alt="${escapeHtml(words.kinds.image)}">`;
       case "sticker":
-        return `<img class="sticker" ${data} alt="Sticker">`;
+        return `<img class="sticker" ${data} alt="${escapeHtml(words.kinds.sticker)}">`;
       case "video":
         return `<video class="video" controls preload="metadata" ${data}></video>`;
       default: {
@@ -209,17 +210,17 @@ function buildChat(b: ExportBundle, o: HtmlOptions, src: Source): ChatPieces {
   function quoteHtml(r: ExportRecord): string {
     if (r.quoted) {
       const q = r.quoted;
-      const who = q.fromMe ? "You" : (q.senderName ?? "Unknown");
+      const who = q.fromMe ? words.you : (q.senderName ?? words.unknown);
       const color = q.fromMe ? "var(--you)" : colorFor(q.senderName ?? "unknown");
       const icon = q.kind ? `${KIND_ICONS[q.kind]} ` : "";
       const body = q.text
         ? icon + whatsappToHtml(q.text)
         : q.kind
-          ? `${KIND_ICONS[q.kind]} ${escapeHtml(mediaKindLabel(q.kind))}`
-          : `<i>No text</i>`;
+          ? `${KIND_ICONS[q.kind]} ${escapeHtml(mediaKindLabel(q.kind, words))}`
+          : `<i>${escapeHtml(words.noText)}</i>`;
       return `<div class="quote" style="--bar:${color}"><div class="quote-name">${escapeHtml(who)}</div><div class="quote-text">${body}</div></div>`;
     }
-    if (r.quotedUnavailable) return `<div class="quote" style="--bar:var(--muted)"><div class="quote-text"><i>Message not available</i></div></div>`;
+    if (r.quotedUnavailable) return `<div class="quote" style="--bar:var(--muted)"><div class="quote-text"><i>${escapeHtml(words.quoteUnavailable)}</i></div></div>`;
     return "";
   }
 
@@ -234,17 +235,17 @@ function buildChat(b: ExportBundle, o: HtmlOptions, src: Source): ChatPieces {
     const body: string[] = [];
 
     if (first && isGroup && !r.fromMe) body.push(`<div class="name" style="color:${colorFor(colorKey(r))}">${escapeHtml(senderName(r))}</div>`);
-    if (r.isForwarded) body.push(`<div class="forwarded">↪ Forwarded</div>`);
+    if (r.isForwarded) body.push(`<div class="forwarded">↪ ${escapeHtml(words.forwarded)}</div>`);
     body.push(quoteHtml(r));
     body.push(mediaHtml(r));
     const file = r.media?.filename ? ` (${r.media.filename})` : "";
     for (const p of mediaProblems) {
-      body.push(`<div class="missing">⚠️ ${escapeHtml(`${mediaKindLabel(kind)} missing${file}: ${problemText(p)}`)}</div>`);
+      body.push(`<div class="missing">⚠️ ${escapeHtml(words.missing(mediaKindLabel(kind, words), file, problemText(p, words)))}</div>`);
     }
-    if (r.type === "revoked") body.push(`<div class="text deleted">🚫 This message was deleted<span class="spacer">${time}</span></div>`);
+    if (r.type === "revoked") body.push(`<div class="text deleted">🚫 ${escapeHtml(words.deleted)}<span class="spacer">${time}</span></div>`);
     else if (text) body.push(`<div class="text">${whatsappToHtml(text)}<span class="spacer">${time}</span></div>`);
     else if (!r.media && !mediaProblems.length) {
-      body.push(`<div class="text deleted">Unsupported message (${escapeHtml(r.type)}): ${escapeHtml(problemText({ messageId: r.id, code: "unsupported_type", detail: r.type }))}<span class="spacer">${time}</span></div>`);
+      body.push(`<div class="text deleted">${escapeHtml(words.unsupported(r.type, words.problems.unsupported_type))}<span class="spacer">${time}</span></div>`);
     }
     body.push(`<span class="meta${overlay ? " overlay" : ""}">${time}</span>`);
 
@@ -255,18 +256,18 @@ function buildChat(b: ExportBundle, o: HtmlOptions, src: Source): ChatPieces {
     return `<div class="row ${side}${indent ? " indent" : ""}">${pp}<div class="${cls}" data-id="${escapeHtml(r.id)}">${body.join("")}</div></div>`;
   }
 
-  const title = b.chat.name || "WhatsApp chat";
+  const title = b.chat.name || words.chatTitle;
   const exported = `${new Date(b.exportedAt).toLocaleDateString(o.locale, { day: "numeric", month: "long", year: "numeric" })}, ${timeOf(Math.floor(b.exportedAt.getTime() / 1000))}`;
-  const button = src.snapshot ? "" : `\n  <button type="button" id="print" title="Opens the print dialog; choose “Save as PDF”">Save as PDF</button>`;
+  const button = src.snapshot ? "" : `\n  <button type="button" id="print" title="${escapeHtml(words.saveAsPdfHint)}">${escapeHtml(words.saveAsPdf)}</button>`;
   const header = `<header class="top">
   ${avatarHtml(b.chat.jid, b.chat.name || "?", "avatar", colorFor(title))}
-  <div class="who"><div class="chat-name">${escapeHtml(title)}</div><div class="sub">${plural(b.records.length, "message")} · exported ${escapeHtml(exported)}</div></div>${button}
+  <div class="who"><div class="chat-name">${escapeHtml(title)}</div><div class="sub">${escapeHtml(words.subtitle(b.records.length, exported))}</div></div>${button}
 </header>`;
 
   const blocks: string[] = [];
   if (b.problems.length) {
-    const items = problemLines(b).map((line) => `<li>${escapeHtml(line)}</li>`).join("");
-    blocks.push(`<section class="system problems"><strong>⚠️ Export problems</strong><ul>${items}</ul></section>`);
+    const items = problemLines(b, words).map((line) => `<li>${escapeHtml(line)}</li>`).join("");
+    blocks.push(`<section class="system problems"><strong>⚠️ ${escapeHtml(words.problemsTitle)}</strong><ul>${items}</ul></section>`);
   }
   let lastDay = "";
   let lastKey = "";
@@ -281,7 +282,7 @@ function buildChat(b: ExportBundle, o: HtmlOptions, src: Source): ChatPieces {
     blocks.push(messageHtml(r, key !== lastKey));
     lastKey = key;
   }
-  return { title, header, blocks, end: `<p class="end">Exported with WA Export. Only the selected messages are shown.</p>` };
+  return { title, header, blocks, end: `<p class="end">${escapeHtml(words.end)}</p>` };
 }
 
 const LIGHT = `

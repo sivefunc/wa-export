@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import type { ExportBundle } from "../../types";
 import { exportFilename } from "../naming";
 import type { Settings } from "../../settings";
@@ -9,7 +10,7 @@ import type { Writer } from "./index";
 import { buildZip, type ZipEntry } from "./zip-archive";
 
 // Large media is read in full to draw it, like the HTML export.
-const LIMITS = { warnBytes: 200 * 1024 * 1024, maxBytes: 500 * 1024 * 1024, hint: "Select fewer large files, or export as ZIP." };
+const LIMITS = { warnBytes: 200 * 1024 * 1024, maxBytes: 500 * 1024 * 1024, get hint() { return t().fewerFilesOrZip; } };
 
 /** Media, layout: the shared first ~40% of the progress bar. */
 async function snapshot(b: ExportBundle, report: (pct: number) => void, settings?: Settings) {
@@ -29,9 +30,6 @@ function progress(onProgress?: (pct: number) => void) {
     if (pct > last) onProgress?.((last = Math.min(100, pct)));
   };
 }
-
-export const TOO_LONG =
-  "This chat is too long for one image. Turn on ⚙ → Long images → Split into parts, or select fewer messages.";
 
 /** A PNG or JPEG writer: one image of the chat, or (Long images → Split) a ZIP of parts cut between messages. */
 function imageWriter(id: "png" | "jpeg"): Writer {
@@ -54,7 +52,7 @@ function imageWriter(id: "png" | "jpeg"): Writer {
         report(100);
         return { blob, filename: name };
       }
-      if (settings?.longImages !== "split") throw new Error(TOO_LONG);
+      if (settings?.longImages !== "split") throw new Error(t().tooLongForImage);
       // Parts at the preset's scale, each within the canvas limit, cut between messages.
       const slices = paginate(laid.blocks, laid.height, Math.floor(MAX_SIDE / preset.scale));
       const parts: ZipEntry[] = [];

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { loadSettings, settingsItem } from "./settings";
 import { builder } from "./ui/dom";
 import { readSettingsFields, settingsFields } from "./ui/settings-form";
@@ -8,13 +9,13 @@ export async function renderOptions(root: HTMLElement): Promise<void> {
   const el = builder(root.ownerDocument);
   const status = el("p", { role: "status", "aria-live": "polite" });
   root.replaceChildren(
-    el("h1", {}, "WA Export settings"),
+    el("h1", {}, t().settingsPage),
     ...settingsFields(el, settings),
-    el("p", { class: "note" }, "More formats and orderings are coming. You can also change these with the ⚙ button next to Export in WhatsApp Web."),
+    el("p", { class: "note" }, t().settingsNote),
     status,
   );
   root.addEventListener("change", async () => {
     await settingsItem.setValue(readSettingsFields(root));
-    status.textContent = "Saved";
+    status.textContent = t().saved;
   });
 }

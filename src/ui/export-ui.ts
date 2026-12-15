@@ -1,5 +1,6 @@
 import { orderings } from "../export/orderings";
 import { writerCatalog } from "../export/writers/catalog";
+import { t } from "../i18n";
 import { CUSTOM_QUALITY, longImageChoices, qualityChoices, themeChoices, type Settings } from "../settings";
 import { builder, type Builder, type Child } from "./dom";
 import { KEY_EVENT } from "./key-guard";
@@ -122,36 +123,32 @@ const RASTER_FORMATS = new Set(["pdf", "png", "jpeg"]);
 const LOOK_FORMATS = new Set(["html", "pdf", "png", "jpeg"]); // formats with the WhatsApp look
 
 const MENU: {
-  name: SettingName;
-  text: string;
+  name: SettingName; // its text is t()[name]
   icon: keyof typeof ICONS;
   choices: (s: Settings) => Choice[];
   value?: (s: Settings, current: Choice) => string; // the item's value text, when not just the choice's
   when?: (s: Settings) => boolean;
 }[] = [
-  { name: "format", text: "Format", icon: "format", choices: () => Object.values(writerCatalog).map((w) => ({ id: w.id, text: w.fileType, hint: w.description })) },
-  { name: "order", text: "Order", icon: "order", choices: () => Object.values(orderings).map((o) => ({ id: o.id, text: o.shortLabel, hint: o.label })) },
+  { name: "format", icon: "format", choices: () => Object.values(writerCatalog).map((w) => ({ id: w.id, text: w.fileType, hint: w.description })) },
+  { name: "order", icon: "order", choices: () => Object.values(orderings).map((o) => ({ id: o.id, text: o.shortLabel, hint: o.label })) },
   {
     name: "theme",
-    text: "Theme",
     icon: "theme",
     choices: () => Object.values(themeChoices).map((c) => ({ id: c.id, text: c.shortLabel, hint: c.hint })),
     when: (s) => LOOK_FORMATS.has(s.format),
   },
   {
     name: "longImages",
-    text: "Long images",
     icon: "image",
     choices: () => Object.values(longImageChoices).map((c) => ({ id: c.id, text: c.shortLabel, hint: c.hint })),
     when: (s) => IMAGE_FORMATS.has(s.format),
   },
   {
     name: "quality",
-    text: "Quality",
     icon: "quality",
     choices: (s) =>
-      Object.values(qualityChoices).map((c) => ({ id: c.id, text: c.shortLabel, hint: c.id === "custom" ? `${s.customQuality}%: ${c.hint.toLowerCase()}` : c.hint })),
-    value: (s, current) => (s.quality === "custom" ? `Custom ${s.customQuality}%` : current.text),
+      Object.values(qualityChoices).map((c) => ({ id: c.id, text: c.shortLabel, hint: c.id === "custom" ? `${s.customQuality}% · ${c.hint}` : c.hint })),
+    value: (s, current) => (s.quality === "custom" ? t().customPercent(s.customQuality) : current.text),
     when: (s) => RASTER_FORMATS.has(s.format),
   },
 ];
@@ -188,7 +185,7 @@ function menuNode(el: Builder, m: MenuState, fx: Fx): HTMLElement {
         el("input", {
           type: "range",
           class: "custom-range",
-          "aria-label": "Custom quality, percent",
+          "aria-label": t().customQuality,
           min: CUSTOM_QUALITY.min,
           max: CUSTOM_QUALITY.max,
           step: CUSTOM_QUALITY.step,
@@ -201,7 +198,7 @@ function menuNode(el: Builder, m: MenuState, fx: Fx): HTMLElement {
       open &&
       el(
         "div",
-        { class: classes("submenu", fx.sub), role: "menu", "aria-label": entry.text },
+        { class: classes("submenu", fx.sub), role: "menu", "aria-label": t()[entry.name] },
         choices.map((c) => {
           const checked = c.id === current?.id;
           return el(
@@ -220,14 +217,14 @@ function menuNode(el: Builder, m: MenuState, fx: Fx): HTMLElement {
         "button",
         { class: "item", role: "menuitem", "aria-haspopup": "menu", "aria-expanded": String(open), "data-sub": entry.name },
         el("span", { class: "icon" }, el.icon(ICONS[entry.icon])),
-        el("span", { class: "text" }, entry.text),
+        el("span", { class: "text" }, t()[entry.name]),
         el("span", { class: "value" }, value),
         el("span", { class: "caret" }, el.icon(ICONS.caret)),
       ),
       sub,
     );
   });
-  return el("div", { class: classes("menu", fx.menu), role: "menu", "aria-label": "Export settings" }, entries);
+  return el("div", { class: classes("menu", fx.menu), role: "menu", "aria-label": t().settings }, entries);
 }
 
 /** Join class names, skipping empty ones. */
@@ -237,7 +234,7 @@ const classes = (...names: (string | false | undefined)[]) => names.filter(Boole
 function render(el: Builder, s: UiState, gear: boolean, menu: MenuState | null, fx: Fx): Child[] {
   const label = buttonLabel(s);
   const panel = (extra: string | false, ...children: Child[]) => el("div", { class: classes("panel", fx.panel, extra) }, el("p", {}, label), ...children);
-  const okRow = () => el("div", { class: "row" }, el("button", { class: "secondary dismiss" }, "OK"));
+  const okRow = () => el("div", { class: "row" }, el("button", { class: "secondary dismiss" }, t().ok));
   switch (s.kind) {
     case "hidden":
       return [];
@@ -247,7 +244,7 @@ function render(el: Builder, s: UiState, gear: boolean, menu: MenuState | null, 
         gear &&
         el(
           "button",
-          { class: classes("settings", fx.gear), "aria-label": "Export settings", title: "Export settings", "aria-haspopup": "menu", "aria-expanded": String(expanded) },
+          { class: classes("settings", fx.gear), "aria-label": t().settings, title: t().settings, "aria-haspopup": "menu", "aria-expanded": String(expanded) },
           el.icon(ICONS.settings),
         );
       return [menu && menuNode(el, menu, fx), el("div", { class: "buttons" }, el("button", { class: "export" }, label), settings)];
@@ -264,7 +261,7 @@ function render(el: Builder, s: UiState, gear: boolean, menu: MenuState | null, 
       ];
     }
     case "confirm":
-      return [panel(false, el("div", { class: "row" }, el("button", { class: "secondary cancel" }, "Cancel"), el("button", { class: "export continue" }, "Continue")))];
+      return [panel(false, el("div", { class: "row" }, el("button", { class: "secondary cancel" }, t().cancel), el("button", { class: "export continue" }, t().continue)))];
     case "done":
       return [panel(false, s.problems.length > 0 && el("ul", {}, s.problems.map((p) => el("li", {}, p))), okRow())];
     case "error":
@@ -403,7 +400,7 @@ export function mountExportUi(doc: Document, settingsAccess?: SettingsAccess, op
     if (!range || !isOpen()) return;
     shadow.querySelector(".custom-value")!.textContent = `${range.value}%`;
     const item = shadow.querySelector('[data-sub="quality"] .value');
-    if (item) item.textContent = `Custom ${range.value}%`;
+    if (item) item.textContent = t().customPercent(range.value);
   });
   shadow.addEventListener("change", async (event) => {
     const range = (event.target as Element).closest<HTMLInputElement>(".custom-range");

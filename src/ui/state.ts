@@ -1,4 +1,5 @@
 import { formatBytes } from "../export/collect";
+import { t } from "../i18n";
 
 export type UiState =
   | { kind: "hidden" }
@@ -8,8 +9,6 @@ export type UiState =
   | { kind: "confirm"; bytes: number }
   | { kind: "done"; messages: number; problems: string[] } // problems already in plain text
   | { kind: "error"; message: string };
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export { formatBytes };
 
@@ -24,16 +23,16 @@ export function buttonLabel(s: UiState): string {
     case "hidden":
       return "";
     case "idle":
-      return s.count ? `Export ${s.count}` : "Export";
+      return t().exportButton(s.count);
     case "working":
-      if (s.stage === "writing") return `Creating ${s.fileType}… ${s.done}%`;
-      if (s.stage === "reading") return `Reading ${plural(s.total, "message")}…`;
-      return `Downloading files ${s.done}/${s.total}…`;
+      if (s.stage === "writing") return t().creating(s.fileType, s.done);
+      if (s.stage === "reading") return t().reading(s.total);
+      return t().downloading(s.done, s.total);
     case "confirm":
-      return `This export is ${formatBytes(s.bytes)}. Continue?`;
+      return t().confirmLarge(formatBytes(s.bytes));
     case "done": {
-      const base = `Exported ${plural(s.messages, "message")}`;
-      return s.problems.length ? `${base} · ${plural(s.problems.length, "problem")}` : base;
+      const base = t().exported(s.messages);
+      return s.problems.length ? `${base} · ${t().problemCount(s.problems.length)}` : base;
     }
     case "error":
       return s.message;

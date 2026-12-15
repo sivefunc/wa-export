@@ -1,6 +1,8 @@
 import { storage } from "wxt/utils/storage";
 import { DEFAULT_ORDERING, orderings } from "./export/orderings";
 import { DEFAULT_WRITER, isWriterId } from "./export/writers/catalog";
+import { t } from "./i18n";
+import type { Choice } from "./i18n/types";
 
 export type LongImages = "single" | "split";
 
@@ -17,18 +19,28 @@ export interface Settings {
 
 export type Theme = "auto" | "light" | "dark";
 
-export const themeChoices: Record<Theme, { id: Theme; label: string; shortLabel: string; hint: string }> = {
-  auto: { id: "auto", label: "Auto (images follow WhatsApp, HTML the viewer)", shortLabel: "Auto", hint: "Images follow WhatsApp; HTML follows the viewer" },
-  light: { id: "light", label: "Light", shortLabel: "Light", hint: "Always the light look" },
-  dark: { id: "dark", label: "Dark", shortLabel: "Dark", hint: "Always the dark look" },
-};
+type Choices<K extends string> = Record<K, Choice & { id: K }>;
 
-export const qualityChoices: Record<Quality, { id: Quality; label: string; shortLabel: string; hint: string }> = {
-  best: { id: "best", label: "Best (sharpest, largest files)", shortLabel: "Best", hint: "2× resolution, light compression" },
-  balanced: { id: "balanced", label: "Balanced", shortLabel: "Balanced", hint: "1.5× resolution, medium compression" },
-  small: { id: "small", label: "Small files", shortLabel: "Small", hint: "1× resolution, strong compression" },
-  custom: { id: "custom", label: "Custom percentage", shortLabel: "Custom", hint: "Resolution and compression together" },
-};
+/** One entry per option, whose texts are read when shown, in the language chosen by then. */
+function choices<K extends string>(ids: K[], texts: () => Record<K, Choice>): Choices<K> {
+  const entry = (id: K) => ({
+    id,
+    get label() {
+      return texts()[id].label;
+    },
+    get shortLabel() {
+      return texts()[id].shortLabel;
+    },
+    get hint() {
+      return texts()[id].hint;
+    },
+  });
+  return Object.fromEntries(ids.map((id) => [id, entry(id)])) as Choices<K>;
+}
+
+export const themeChoices: Choices<Theme> = choices(["auto", "light", "dark"], () => t().themes);
+
+export const qualityChoices: Choices<Quality> = choices(["best", "balanced", "small", "custom"], () => t().qualities);
 
 export const CUSTOM_QUALITY = { min: 10, max: 100, step: 5, fallback: 75 };
 
@@ -37,10 +49,7 @@ const clampQuality = (n: unknown) =>
     ? Math.round(Math.min(CUSTOM_QUALITY.max, Math.max(CUSTOM_QUALITY.min, n)))
     : CUSTOM_QUALITY.fallback;
 
-export const longImageChoices: Record<LongImages, { id: LongImages; label: string; shortLabel: string; hint: string }> = {
-  single: { id: "single", label: "One whole image", shortLabel: "One image", hint: "Refused if too long for one image" },
-  split: { id: "split", label: "Split long chats into parts (ZIP)", shortLabel: "Split into parts", hint: "A ZIP of images, cut between messages" },
-};
+export const longImageChoices: Choices<LongImages> = choices(["single", "split"], () => t().longImageChoices);
 
 export const DEFAULT_SETTINGS: Settings = {
   format: DEFAULT_WRITER,

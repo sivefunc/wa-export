@@ -1,5 +1,6 @@
 import { RpcError } from "../bridge/protocol";
 import type { PageRpc } from "../bridge/rpc";
+import { t } from "../i18n";
 import type { ChatInfo, ExportBundle, ExportProblem, ExportRecord, ProblemCode, WaMessage } from "../types";
 import { assignMediaPaths } from "./naming";
 import { applyOrdering } from "./orderings";
@@ -14,7 +15,7 @@ export interface SizeLimits {
   hint: string; // what to do instead, shown with the refusal
 }
 
-const DEFAULT_LIMITS: SizeLimits = { warnBytes: WARN_BYTES, maxBytes: MAX_BYTES, hint: "Select fewer large files." };
+const DEFAULT_LIMITS: SizeLimits = { warnBytes: WARN_BYTES, maxBytes: MAX_BYTES, get hint() { return t().fewerFiles; } };
 
 export function formatBytes(bytes: number): string {
   return bytes >= 1024 ** 3 ? `${(bytes / 1024 ** 3).toFixed(1)} GB` : `${Math.round(bytes / (1024 * 1024))} MB`;
@@ -99,11 +100,11 @@ async function collectAvatars(rpc: PageRpc, chat: ChatInfo, records: ExportRecor
 }
 
 export async function collect(o: CollectOptions): Promise<CollectResult> {
-  if (!o.ids.length) return fatal("nothing_selected", "Select at least one message first.");
+  if (!o.ids.length) return fatal("nothing_selected", t().nothingSelected);
 
   o.onProgress({ stage: "reading", done: 0, total: o.ids.length });
   const health = await o.rpc.call("HEALTH", {}, MESSAGE_TIMEOUT_MS).catch(() => null);
-  if (!health?.ready) return fatal("not_ready", "Can't read WhatsApp's messages. The extension needs an update.");
+  if (!health?.ready) return fatal("not_ready", t().notReady);
 
   const chat: ChatInfo = await o.rpc.call("GET_CHAT", {}, MESSAGE_TIMEOUT_MS).catch(() => ({ jid: null, name: null }));
 
@@ -121,7 +122,7 @@ export async function collect(o: CollectOptions): Promise<CollectResult> {
     }
   }
   if (!found.length) {
-    return fatal("nothing_readable", "None of the selected messages could be read. The extension may need an update.");
+    return fatal("nothing_readable", t().nothingReadable);
   }
 
   const records: ExportRecord[] = applyOrdering(found, o.orderingId).map((m) => ({ ...m, exportedMedia: null, problems: [] }));
@@ -136,10 +137,10 @@ export async function collect(o: CollectOptions): Promise<CollectResult> {
   const totalBytes = records.reduce((sum, r) => sum + (r.media?.size ?? 0), 0);
   if (totalBytes > limits.maxBytes) {
     const size = formatBytes(totalBytes);
-    return fatal("too_large", `This export is ${size}, over the ${formatBytes(limits.maxBytes)} limit. ${limits.hint}`);
+    return fatal("too_large", t().tooLarge(size, formatBytes(limits.maxBytes), limits.hint));
   }
   if (totalBytes > limits.warnBytes && !(await o.confirmLargeExport(totalBytes))) {
-    return fatal("cancelled", "Export cancelled.");
+    return fatal("cancelled", t().cancelled);
   }
 
   const paths = assignMediaPaths(records);

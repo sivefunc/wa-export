@@ -2,6 +2,7 @@ import type { SelectionSnapshot } from "../dom/selection-tracker";
 import type { CollectOptions, CollectResult } from "../export/collect";
 import { problemLines } from "../export/render-chat-md";
 import type { Writer } from "../export/writers";
+import { t } from "../i18n";
 import type { Settings } from "../settings";
 import type { UiState } from "./state";
 
@@ -64,11 +65,11 @@ export function createExportController(d: ControllerDeps) {
           const { blob, filename } = await writer.write(res.bundle, writing, settings);
           d.save(blob, filename);
         } catch (err) {
-          return set({ kind: "error", message: `Couldn't create the export file: ${errorText(err)}` });
+          return set({ kind: "error", message: t().createFailed(errorText(err)) });
         }
-        set({ kind: "done", messages: res.bundle.records.length, problems: problemLines(res.bundle) });
+        set({ kind: "done", messages: res.bundle.records.length, problems: problemLines(res.bundle, t()) });
       } catch (err) {
-        set({ kind: "error", message: `Export failed: ${errorText(err)}` });
+        set({ kind: "error", message: t().exportFailed(errorText(err)) });
       } finally {
         running = false;
       }
