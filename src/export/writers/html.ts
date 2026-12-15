@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { exportFilename } from "../naming";
 import { renderChatHtml, type HtmlPart } from "../render-chat-html";
 import { writerCatalog } from "./catalog";
@@ -17,7 +18,7 @@ export const htmlWriter: Writer = {
   ...writerCatalog.html,
   wantsAvatars: true,
   // Base64 adds a third, and the browser opening the page holds all of it in memory.
-  limits: { warnBytes: 200 * 1024 * 1024, maxBytes: 500 * 1024 * 1024, hint: "Select fewer large files, or export as ZIP." },
+  limits: { warnBytes: 200 * 1024 * 1024, maxBytes: 500 * 1024 * 1024, get hint() { return t().fewerFilesOrZip; } },
   /** One self-contained HTML page: the chat in the chosen theme, with media and profile pictures inlined as base64. */
   async write(b, onProgress, settings) {
     const parts = renderChatHtml(b, { theme: settings?.theme });

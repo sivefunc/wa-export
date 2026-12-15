@@ -2,6 +2,7 @@ import { createRpcClient, windowTransport } from "../src/bridge/rpc";
 import { SelectionTracker } from "../src/dom/selection-tracker";
 import { collect } from "../src/export/collect";
 import { getWriter } from "../src/export/writers";
+import { useLanguage } from "../src/i18n";
 import { loadSettings, settingsItem } from "../src/settings";
 import { createExportController } from "../src/ui/controller";
 import { mountExportUi } from "../src/ui/export-ui";
@@ -11,6 +12,7 @@ export default defineContentScript({
   matches: ["https://web.whatsapp.com/*"],
   runAt: "document_idle",
   main(ctx) {
+    useLanguage(browser.i18n.getUILanguage());
     const rpc = createRpcClient(windowTransport("content"));
     const ui = mountExportUi(document, { load: loadSettings, save: (s) => settingsItem.setValue(s) });
     const controller = createExportController({

@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { MAX_BYTES, WARN_BYTES } from "../collect";
 import { exportFilename } from "../naming";
 import { renderChatMd } from "../render-chat-md";
@@ -8,7 +9,7 @@ import { buildZip, type ZipEntry } from "./zip-archive";
 
 export const zipWriter: Writer = {
   ...writerCatalog.zip,
-  limits: { warnBytes: WARN_BYTES, maxBytes: MAX_BYTES, hint: "Select fewer large files." },
+  limits: { warnBytes: WARN_BYTES, maxBytes: MAX_BYTES, get hint() { return t().fewerFiles; } },
   /** chat.md and messages.json (deflated) plus every media file (stored), in one ZIP. */
   async write(b, onProgress) {
     const entries: ZipEntry[] = [

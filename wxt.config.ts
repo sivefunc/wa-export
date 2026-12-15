@@ -13,8 +13,9 @@ export default defineConfig({
     excludeSources: [".live/**", ".superpowers/**", "site/**", "scripts/site/**", "tests/site.test.ts", "wrangler.jsonc", ".env*", "web-ext-artifacts/**", "**/*.zip"],
   },
   manifest: ({ browser }) => ({
-    name: "WA Export for WhatsApp Web",
-    description: "Export selected WhatsApp Web messages to ZIP, HTML, PDF or images, entirely on your computer.",
+    name: "__MSG_extName__", // public/_locales/
+    description: "__MSG_extDescription__",
+    default_locale: "en",
     permissions: ["storage"],
     ...(browser === "firefox"
       ? {
