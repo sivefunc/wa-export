@@ -9,6 +9,12 @@ pnpm site          # build and serve on http://localhost:4173
 pnpm site:build    # build only
 ```
 
+Pages are made from `site/layout.html` (head, menu, footer) and `site/pages/*.html`, filled with the texts
+in `site/i18n/<language>.json`. English is at the root, each other language in its own folder (`/es/`, …), and
+every page lists its versions in the other languages for search engines. To add a language, copy
+`site/i18n/en.json`, translate it, set its `path` and `pdfSlug`, and add its code to `LANGUAGES` in
+`scripts/site/build.mjs`; the build fails if a text is missing. `index.md` and `llms.txt` stay in English.
+
 `tests/site.test.ts` checks the build: nothing loaded from other sites, no inline script or style (the CSP
 forbids them), content visible without JavaScript, the coding-agent sample matching the demo chat's real
 export, and `index.md` covering every section. When you change a section, change `site/index.md` with it.
