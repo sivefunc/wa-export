@@ -36,6 +36,8 @@ src/bridge/    postMessage RPC between the two worlds (channel wa-export:v1)
 src/export/    collect → order → write; renderers (chat.md, messages.json, HTML/snapshot); writers/
 src/export/raster/  PNG/JPEG/PDF: offscreen layout, SVG foreignObject rasterizing, pagination, PDF writer
 src/ui/        Export button (Shadow DOM), states, controller
+src/i18n/      every text people see, one typed file per language; chat.md and messages.json stay English
+store/         the Firefox Add-ons page per language, sent with each release
 tests/         one *.test.ts per module; fixtures/ holds fictional WhatsApp models
 scripts/live/  drive a real WhatsApp Web session over CDP (manual, needs a QR scan)
 scripts/firefox-smoke/  headless Firefox checks unit tests can't do
@@ -81,3 +83,5 @@ The repo is public and its history must stay clean.
 - Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`), one logical change per commit, tests in
   the same commit as the code.
 - Pin dependencies to exact versions (no `^`).
+- New text people see goes in `src/i18n/en.ts` and every other language file; read it with `t()` when it's
+  shown, never at module load, so it follows the language set by the entrypoint.
