@@ -1,6 +1,6 @@
 # WA Export for WhatsApp Web
 
-![WA Export: an ASCII-shaded green chat bubble with an export arrow, next to the title](docs/images/banner.png)
+![WA Export: the add-on's icon drawn in ASCII characters, a chat bubble whose last line turns into an export arrow, next to the title](docs/images/banner.png)
 
 [![CI](https://github.com/sivefunc/wa-export/actions/workflows/ci.yml/badge.svg)](https://github.com/sivefunc/wa-export/actions/workflows/ci.yml)
 

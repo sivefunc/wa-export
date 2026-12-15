@@ -7,7 +7,7 @@ Everything here is fictional and made for this project. No real chat, person, ph
 - `bamboo-team.html`: the "Bamboo team" chat (`scripts/demo/demo-chat.ts`) exported by the real HTML writer. `pnpm demo` regenerates it with `TZ=UTC` and `en-US`, plus `docs/images/html-export-*.png` (screenshots in headless Firefox).
 - `docs/images/whatsapp-menu-*.png`: WhatsApp Web in the live-testing browser, made by `scripts/live/capture-menu.mjs` (last on 2026-11-15). It removes every other pane, hides every real message, name and photo, draws a fictional conversation with "Bao the Panda" from these assets, opens the Export settings menu on Format, and refuses to capture while any text or image outside that allowlist is visible.
 
-- `src/banner.html` → `docs/images/banner.png`: the README banner, an ASCII "shader" render of our own chat-bubble-with-export-arrow symbol (not WhatsApp's logo). The generator was written with OpenAI Codex and reviewed here; `pnpm demo:banner` re-renders it. It is deterministic and loads nothing.
+- `src/banner.html` → `docs/images/banner.png`: the README banner, an ASCII "shader" render of the add-on's icon (`assets/icon.svg`: a square chat bubble whose last line turns into the export arrow, not WhatsApp's logo). The generator was written with OpenAI Codex and reviewed here; `pnpm demo:banner` re-renders it. It is deterministic and loads nothing.
 
 `tests/demo-assets.test.ts` checks the assets for metadata and exports the demo chat through the HTML writer.
 
