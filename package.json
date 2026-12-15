@@ -1,6 +1,6 @@
 {
   "name": "wa-export",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Export selected WhatsApp Web messages to ZIP, HTML, PDF or images, locally. For people and coding agents.",
