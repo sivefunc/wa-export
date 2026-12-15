@@ -155,6 +155,20 @@ pre {
 footer { border-top: 1px solid #15181c; color: var(--muted); font-size: 13px; padding: 26px 24px 34px; text-align: center; }
 footer p { margin: 4px 0; }
 footer a { color: #c9ccd1; }
+footer .langs { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 2px; }
+footer .langs [aria-current="page"] { color: #fff; font-weight: 600; text-decoration: none; }
+
+/* ---------- guide pages ---------- */
+.hero.guide { padding-top: 110px; padding-bottom: 20px; }
+.guide h1 { font-size: clamp(34px, 5.2vw, 60px); max-width: 900px; margin-top: 16px; }
+.steps.four { grid-template-columns: repeat(2, 1fr); }
+.checks.one { grid-template-columns: 1fr; margin-top: 0; }
+.guide-shot img { display: block; width: 100%; height: 520px; object-fit: cover; object-position: top; }
+.guide-shot figcaption { border-top: 1px solid var(--border); border-bottom: 0; font: 13px var(--sans, inherit); }
+.faq { margin: 28px 0 0; max-width: 760px; }
+.faq dt { font-weight: 650; color: #e3e6ea; margin-top: 22px; }
+.faq dd { margin: 6px 0 0; color: #a7abb2; }
+.faq a, .card p a { color: #c9ccd1; }
 
 /* ---------- motion (only with JavaScript) ---------- */
 .js h1 .w { animation: rise .9s var(--ease) both; }
@@ -163,6 +177,9 @@ footer a { color: #c9ccd1; }
 .js h1 .w:nth-child(4) { animation-delay: .21s; }
 .js h1 .w:nth-child(5) { animation-delay: .28s; }
 .js h1 .w:nth-child(6) { animation-delay: .35s; }
+.js h1 .w:nth-child(7) { animation-delay: .42s; }
+.js h1 .w:nth-child(8) { animation-delay: .49s; }
+.js h1 .w:nth-child(n+9) { animation-delay: .56s; }
 .js .lede { animation: rise .9s .5s var(--ease) both; }
 .js .ctas { animation: rise .9s .65s var(--ease) both; }
 @keyframes rise { from { opacity: 0; filter: blur(10px); transform: translateY(14px); } to { opacity: 1; filter: none; transform: none; } }
@@ -245,7 +262,8 @@ footer a { color: #c9ccd1; }
   .lede { font-size: 17px; }
   .product, .block { padding-left: 16px; padding-right: 16px; }
   .block { padding-top: 96px; }
-  .steps, .formats, .two, .checks { grid-template-columns: 1fr; }
+  .steps, .steps.four, .formats, .two, .checks { grid-template-columns: 1fr; }
+  .guide-shot img { height: 380px; }
   .live iframe { height: 480px; }
   .js .toast { left: 12%; top: 26%; font-size: 11px; padding: 6px 10px 6px 6px; }
   .final { padding: 110px 16px 80px; }

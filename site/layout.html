@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="{{canonical}}">
+{{alternates}}
+{{markdownLink}}<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WA Export">
+<meta property="og:url" content="{{canonical}}">
+<meta property="og:locale" content="{{ogLocale}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="%SITE_URL%/img/whatsapp-menu-dark.png">
+<meta property="og:image:alt" content="{{shotAlt}}">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{{jsonLd}}
+</script>
+<script src="/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">{{skip}}</a>
+
+<!-- File icons: a page with a folded corner, a coloured label and a glyph per format. -->
+<svg class="sprite" aria-hidden="true">
+  <symbol id="page" viewBox="0 0 78 96">
+    <path d="M8 1h44l25 25v61a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8V9a8 8 0 0 1 8-8Z" fill="#14171c" stroke="#2c3138"/>
+    <path d="M52 1v17a8 8 0 0 0 8 8h17" fill="#22272e" stroke="#2c3138"/>
+  </symbol>
+  <symbol id="ic-md" viewBox="0 0 78 96">
+    <use href="#page"/>
+    <g transform="translate(13 32) scale(.25)"><rect x="6" y="6" width="196" height="116" rx="10" fill="none" stroke="#e9edef" stroke-width="12"/><path fill="#e9edef" d="M30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39zm125 0-30-33h20V30h20v35h20z"/></g>
+    <rect x="10" y="66" width="34" height="18" rx="4" fill="#e9edef"/>
+    <text x="27" y="79" text-anchor="middle" class="lbl" fill="#000">MD</text>
+  </symbol>
+  <symbol id="ic-json" viewBox="0 0 78 96">
+    <use href="#page"/>
+    <text x="35" y="54" text-anchor="middle" class="glyph" fill="#f5c542">{ }</text>
+    <rect x="10" y="66" width="46" height="18" rx="4" fill="#f5c542"/>
+    <text x="33" y="79" text-anchor="middle" class="lbl" fill="#1a1400">JSON</text>
+  </symbol>
+  <symbol id="ic-pdf" viewBox="0 0 78 96">
+    <use href="#page"/>
+    <g fill="#3a4049"><rect x="14" y="30" width="40" height="4" rx="2"/><rect x="14" y="38" width="48" height="4" rx="2"/><rect x="14" y="46" width="32" height="4" rx="2"/><rect x="14" y="54" width="44" height="4" rx="2"/></g>
+    <rect x="10" y="66" width="38" height="18" rx="4" fill="#ef4444"/>
+    <text x="29" y="79" text-anchor="middle" class="lbl" fill="#fff">PDF</text>
+  </symbol>
+  <symbol id="ic-zip" viewBox="0 0 78 96">
+    <use href="#page"/>
+    <g fill="#a78bfa"><rect x="30" y="4" width="8" height="5"/><rect x="38" y="9" width="8" height="5"/><rect x="30" y="14" width="8" height="5"/><rect x="38" y="19" width="8" height="5"/><rect x="30" y="24" width="8" height="5"/><rect x="38" y="29" width="8" height="5"/><rect x="31" y="38" width="14" height="18" rx="3"/></g>
+    <rect x="35" y="44" width="6" height="6" rx="1" fill="#14171c"/>
+    <rect x="10" y="66" width="36" height="18" rx="4" fill="#a78bfa"/>
+    <text x="28" y="79" text-anchor="middle" class="lbl" fill="#140b2b">ZIP</text>
+  </symbol>
+  <symbol id="ic-png" viewBox="0 0 78 96">
+    <use href="#page"/>
+    <rect x="12" y="26" width="52" height="34" rx="5" fill="#0c2733"/><circle cx="24" cy="36" r="5" fill="#fde047"/>
+    <path d="M12 56l16-15 11 10 8-7 17 14v2a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5Z" fill="#38bdf8"/>
+    <rect x="10" y="66" width="38" height="18" rx="4" fill="#38bdf8"/>
+    <text x="29" y="79" text-anchor="middle" class="lbl" fill="#04121a">PNG</text>
+  </symbol>
+  <symbol id="ic-html" viewBox="0 0 78 96">
+    <use href="#page"/>
+    <path d="M24 34 14 44l10 10M50 34l10 10-10 10M41 30l-8 28" fill="none" stroke="#fb923c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="10" y="66" width="44" height="18" rx="4" fill="#fb923c"/>
+    <text x="32" y="79" text-anchor="middle" class="lbl" fill="#1f0e02">HTML</text>
+  </symbol>
+</svg>
+
+<header class="nav">
+  <a class="brand" href="{{home}}#top"><img src="/favicon.svg" alt="" width="22" height="22">WA Export</a>
+  <nav aria-label="{{navLabel}}">
+    <a href="{{home}}#how">{{navHow}}</a>
+    <a href="{{home}}#formats">{{navFormats}}</a>
+    <a href="{{home}}#agents">{{navAgents}}</a>
+    <a href="{{home}}#privacy">{{navPrivacy}}</a>
+    <a class="strong" href="https://github.com/sivefunc/wa-export">GitHub ↗</a>
+  </nav>
+</header>
+
+<main id="main">
+{{main}}
+</main>
+
+<footer>
+  <p>{{notAffiliated}}</p>
+  <p>{{siteAnalytics}}</p>
+  <p><a href="https://github.com/sivefunc/wa-export">GitHub</a> · <a href="https://github.com/sivefunc/wa-export/blob/main/PRIVACY.md">{{privacyPolicy}}</a> · <a href="/index.md">Markdown</a> · <a href="/llms.txt">llms.txt</a> · MIT License</p>
+  <nav class="langs" aria-label="{{languagesLabel}}">{{languageLinks}}</nav>
+</footer>
+</body>
+</html>

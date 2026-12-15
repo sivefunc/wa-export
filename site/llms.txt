@@ -9,6 +9,11 @@
 - [Privacy policy](https://github.com/sivefunc/wa-export/blob/main/PRIVACY.md): what is read and what never leaves the computer
 - [Demo HTML export](%SITE_URL%/demo/bamboo-team.html): a real export of a fictional group chat
 
+## Guides
+
+- [How to export a WhatsApp chat to PDF](%SITE_URL%/export-whatsapp-chat-to-pdf/): steps, what the PDF looks like, questions
+- The website in other languages: [Español](%SITE_URL%/es/), [Français](%SITE_URL%/fr/), [Português (Brasil)](%SITE_URL%/pt-br/), [Deutsch](%SITE_URL%/de/), [Italiano](%SITE_URL%/it/)
+
 ## Install
 
 - [Firefox Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/wa-export-for-whatsapp-web/): install for Firefox and Firefox for Android
