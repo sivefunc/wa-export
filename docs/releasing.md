@@ -12,7 +12,8 @@ Store. Pushing a `v*` tag does four things:
 ## Release a version
 
 First write `docs/releases/<version>.md`: what changed, in plain words. Firefox Add-ons shows it to users and
-the GitHub Release starts with it. Mozilla's reviewers get the notes from
+the GitHub Release starts with it. The store page (name, summary and description in every language) comes from `store/<language>.md` and is
+updated with each release. Mozilla's reviewers get the notes from
 [amo-reviewer-notes.md](amo-reviewer-notes.md), so update those if the bundled libraries changed. Commit, then:
 
 ```sh
