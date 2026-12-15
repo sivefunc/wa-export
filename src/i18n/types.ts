@@ -18,6 +18,8 @@ export interface Messages {
   exported(messages: number): string;
   problemCount(n: number): string;
   ok: string;
+  size(value: string, unit: "MB" | "GB"): string; // value already formatted for the language
+  percent(value: number | string): string;
   cancel: string;
   continue: string;
 

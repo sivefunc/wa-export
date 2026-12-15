@@ -1,6 +1,6 @@
 # WA Export: Conversas do WhatsApp Web em PDF e HTML
 
-Exporte conversas do WhatsApp em PDF, HTML, imagens ou um ZIP com fotos e áudios. Escolha as mensagens, clique em Exportar e guarde sua cópia. Grátis, de código aberto e sem enviar nada para a internet.
+Exporte conversas do WhatsApp em PDF, HTML, imagens ou um ZIP com fotos e mensagens de voz. Escolha as mensagens, clique em Exportar e guarde sua cópia. Grátis, de código aberto e sem enviar nada para a internet.
 
 Salve uma conversa do WhatsApp como um arquivo que você pode guardar, imprimir ou compartilhar.
 
@@ -8,14 +8,14 @@ Salve uma conversa do WhatsApp como um arquivo que você pode guardar, imprimir 
 
 1. No WhatsApp Web, abra uma conversa e escolha ⋮ → Selecionar mensagens.
 2. Marque as mensagens que você quer.
-3. Clique em Exportar, ao lado de Encaminhar. O botão ⚙ escolhe o formato.
+3. Clique em Exportar, ao lado de Encaminhar. No botão ⚙ você escolhe o formato.
 
 **Formatos**
 
 - **PDF:** páginas A4 com o visual do WhatsApp. O texto pode ser buscado e copiado.
-- **HTML:** uma página que abre em qualquer navegador, com fotos, figurinhas, áudios e vídeos que tocam.
+- **HTML:** uma página que abre em qualquer navegador, com fotos, figurinhas, mensagens de voz e vídeos que tocam.
 - **PNG ou JPEG:** uma imagem da conversa, ou várias se ela for longa.
-- **ZIP:** a conversa em Markdown e JSON, com todas as fotos, vídeos, áudios e documentos. Feito para assistentes de IA e scripts.
+- **ZIP:** a conversa em Markdown e JSON, com todas as fotos, vídeos, mensagens de voz e documentos. Feito para assistentes de IA e scripts.
 
 **Privado desde o início**
 

@@ -13,6 +13,8 @@ export const pt: Messages = {
   exported: (n) => (n === 1 ? "1 mensagem exportada" : `${n} mensagens exportadas`),
   problemCount: (n) => (n === 1 ? "1 problema" : `${n} problemas`),
   ok: "OK",
+  size: (value, unit) => `${value} ${unit}`,
+  percent: (value) => `${value}%`,
   cancel: "Cancelar",
   continue: "Continuar",
 
@@ -60,7 +62,7 @@ export const pt: Messages = {
   qualities: {
     best: { label: "Máxima (mais nítida, arquivos maiores)", shortLabel: "Máxima", hint: "Resolução 2×, pouca compressão" },
     balanced: { label: "Equilibrada", shortLabel: "Equilibrada", hint: "Resolução 1,5×, compressão média" },
-    small: { label: "Arquivos pequenos", shortLabel: "Pequena", hint: "Resolução 1×, muita compressão" },
+    small: { label: "Arquivos pequenos", shortLabel: "Reduzida", hint: "Resolução 1×, muita compressão" },
     custom: { label: "Porcentagem personalizada", shortLabel: "Personalizada", hint: "Resolução e compressão juntas" },
   },
   longImageChoices: {
@@ -76,7 +78,7 @@ export const pt: Messages = {
   noText: "Sem texto",
   quoteUnavailable: "Mensagem não disponível",
   deleted: "Esta mensagem foi apagada",
-  missing: (kind, file, problem) => `${kind}: item ausente${file}; ${problem}`,
+  missing: (kind, file, problem) => `${kind} indisponível${file}: ${problem}`,
   unsupported: (type, problem) => `Mensagem não compatível (${type}): ${problem}`,
   chatTitle: "Conversa do WhatsApp",
   subtitle: (n, date) => `${messages(n)} · exportado em ${date}`,
@@ -87,9 +89,9 @@ export const pt: Messages = {
 
   problems: {
     media_not_found: "não foi possível baixar do WhatsApp",
-    media_expired: "expirou no WhatsApp e não foi solicitado de novo",
+    media_expired: "expirou no WhatsApp e não houve novo pedido",
     media_timeout: "o download demorou demais",
-    view_once_skipped: "era de visualização única e foi ignorado de propósito",
+    view_once_skipped: "era de visualização única e ficou de fora de propósito",
     message_not_found: "não foi possível ler esta mensagem",
     media_error: "não foi possível exportar",
     unsupported_type: "ainda não pode ser exportada",

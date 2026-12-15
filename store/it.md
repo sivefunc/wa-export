@@ -8,7 +8,7 @@ Salva una conversazione di WhatsApp in un file da conservare, stampare o condivi
 
 1. In WhatsApp Web, apri una chat e scegli ⋮ → Seleziona messaggi.
 2. Spunta i messaggi che vuoi.
-3. Fai clic su Esporta, accanto a Inoltra. Il pulsante ⚙ sceglie il formato.
+3. Fai clic su Esporta, accanto a Inoltra. Con il pulsante ⚙ scegli il formato.
 
 **Formati**
 
@@ -23,7 +23,7 @@ Tutto avviene sul tuo computer. Nulla viene caricato, non ci sono account né st
 
 **Buono a sapersi**
 
-Esporta i messaggi che selezioni, non tutta la cronologia in una volta. I contenuti visualizzabili una sola volta vengono saltati di proposito.
+Esporta i messaggi che selezioni, non tutta la cronologia in una volta. I contenuti inviati con Visualizza una volta vengono saltati di proposito.
 
 Disponibile in italiano, inglese, spagnolo, francese, portoghese e tedesco. Open source (MIT): https://github.com/sivefunc/wa-export
 

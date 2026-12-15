@@ -13,6 +13,8 @@ export const en: Messages = {
   exported: (n) => `Exported ${s(n, "message")}`,
   problemCount: (n) => s(n, "problem"),
   ok: "OK",
+  size: (value, unit) => `${value} ${unit}`,
+  percent: (value) => `${value}%`,
   cancel: "Cancel",
   continue: "Continue",
 

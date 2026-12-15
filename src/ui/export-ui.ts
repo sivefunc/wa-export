@@ -147,7 +147,7 @@ const MENU: {
     name: "quality",
     icon: "quality",
     choices: (s) =>
-      Object.values(qualityChoices).map((c) => ({ id: c.id, text: c.shortLabel, hint: c.id === "custom" ? `${s.customQuality}% · ${c.hint}` : c.hint })),
+      Object.values(qualityChoices).map((c) => ({ id: c.id, text: c.shortLabel, hint: c.id === "custom" ? `${t().percent(s.customQuality)} · ${c.hint}` : c.hint })),
     value: (s, current) => (s.quality === "custom" ? t().customPercent(s.customQuality) : current.text),
     when: (s) => RASTER_FORMATS.has(s.format),
   },
@@ -191,7 +191,7 @@ function menuNode(el: Builder, m: MenuState, fx: Fx): HTMLElement {
           step: CUSTOM_QUALITY.step,
           value: m.settings.customQuality,
         }),
-        el("span", { class: "custom-value" }, `${m.settings.customQuality}%`),
+        el("span", { class: "custom-value" }, t().percent(m.settings.customQuality)),
       );
     const open = m.sub === entry.name;
     const sub =
@@ -398,7 +398,7 @@ export function mountExportUi(doc: Document, settingsAccess?: SettingsAccess, op
   shadow.addEventListener("input", (event) => {
     const range = (event.target as Element).closest<HTMLInputElement>(".custom-range");
     if (!range || !isOpen()) return;
-    shadow.querySelector(".custom-value")!.textContent = `${range.value}%`;
+    shadow.querySelector(".custom-value")!.textContent = t().percent(range.value);
     const item = shadow.querySelector('[data-sub="quality"] .value');
     if (item) item.textContent = t().customPercent(range.value);
   });

@@ -13,6 +13,8 @@ export const it: Messages = {
   exported: (n) => (n === 1 ? "1 messaggio esportato" : `${n} messaggi esportati`),
   problemCount: (n) => (n === 1 ? "1 problema" : `${n} problemi`),
   ok: "OK",
+  size: (value, unit) => `${value} ${unit}`,
+  percent: (value) => `${value}%`,
   cancel: "Annulla",
   continue: "Continua",
 
@@ -60,7 +62,7 @@ export const it: Messages = {
   qualities: {
     best: { label: "Massima (più nitida, file più grandi)", shortLabel: "Massima", hint: "Risoluzione 2×, compressione leggera" },
     balanced: { label: "Bilanciata", shortLabel: "Bilanciata", hint: "Risoluzione 1,5×, compressione media" },
-    small: { label: "File piccoli", shortLabel: "Piccola", hint: "Risoluzione 1×, compressione forte" },
+    small: { label: "File piccoli", shortLabel: "Ridotta", hint: "Risoluzione 1×, compressione forte" },
     custom: { label: "Percentuale personalizzata", shortLabel: "Personalizzata", hint: "Risoluzione e compressione insieme" },
   },
   longImageChoices: {
@@ -87,9 +89,9 @@ export const it: Messages = {
 
   problems: {
     media_not_found: "impossibile da scaricare da WhatsApp",
-    media_expired: "scaduto su WhatsApp, non richiesto di nuovo",
+    media_expired: "non più disponibile su WhatsApp, nessuna nuova richiesta",
     media_timeout: "il download ha impiegato troppo tempo",
-    view_once_skipped: "visualizzabile una volta, saltato di proposito",
+    view_once_skipped: "opzione Visualizza una volta, esclusione voluta",
     message_not_found: "non è stato possibile leggere questo messaggio",
     media_error: "impossibile da esportare",
     unsupported_type: "non ancora esportabile",

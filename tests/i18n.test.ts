@@ -24,7 +24,7 @@ function texts(value: unknown, path = ""): [string, string][] {
 }
 
 // Words that are the same in both languages, and file names.
-const SAME = /^(formats\.zip\.label|ok|kinds\.\w+|format|themes\.auto\.shortLabel|problemCount|problemUnknownMessage|qualities\.\w+\.shortLabel)$/;
+const SAME = /^(formats\.zip\.label|ok|kinds\.\w+|format|themes\.auto\.shortLabel|problemCount|problemUnknownMessage|size|percent|qualities\.\w+\.shortLabel)$/;
 
 describe("languages", () => {
   it("picks the language of a regional tag, and English when it isn't translated", () => {
@@ -42,7 +42,9 @@ describe("languages", () => {
       expect([path, text.trim() !== ""]).toEqual([path, true]);
       if (!SAME.test(path)) expect([path, text]).not.toEqual([path, english.get(path)]);
       const values = (s: string) => [...new Set(s.match(/‹\d›/g) ?? [])].sort();
-      expect([path, values(text)]).toEqual([path, values(english.get(path)!)]);
+      // French writes the unit itself (Mo, Go), so only the number has to survive there.
+      if (path === "size") expect(text).toContain("‹0›");
+      else expect([path, values(text)]).toEqual([path, values(english.get(path)!)]);
     }
   });
 
@@ -93,5 +95,19 @@ describe("in Spanish", () => {
     useLanguage("es");
     expect(renderChatMd(message())).toBe(english);
     expect(english).toContain("## You");
+  });
+});
+
+describe("sizes and percentages", () => {
+  it("use each language's decimal mark and units", async () => {
+    const { formatBytes } = await import("../src/export/collect");
+    const size = 1.5 * 1024 ** 3;
+    expect(formatBytes(size)).toBe("1.5 GB");
+    useLanguage("fr");
+    expect(formatBytes(size)).toBe("1,5 Go");
+    expect(formatBytes(600 * 1024 * 1024)).toBe("600 Mo");
+    useLanguage("de");
+    expect(formatBytes(size)).toBe("1,5 GB");
+    expect(t().percent(40)).toBe("40 %");
   });
 });

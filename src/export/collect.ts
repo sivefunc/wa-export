@@ -1,6 +1,6 @@
 import { RpcError } from "../bridge/protocol";
 import type { PageRpc } from "../bridge/rpc";
-import { t } from "../i18n";
+import { t, type Messages } from "../i18n";
 import type { ChatInfo, ExportBundle, ExportProblem, ExportRecord, ProblemCode, WaMessage } from "../types";
 import { assignMediaPaths } from "./naming";
 import { applyOrdering } from "./orderings";
@@ -17,8 +17,11 @@ export interface SizeLimits {
 
 const DEFAULT_LIMITS: SizeLimits = { warnBytes: WARN_BYTES, maxBytes: MAX_BYTES, get hint() { return t().fewerFiles; } };
 
-export function formatBytes(bytes: number): string {
-  return bytes >= 1024 ** 3 ? `${(bytes / 1024 ** 3).toFixed(1)} GB` : `${Math.round(bytes / (1024 * 1024))} MB`;
+/** "1.5 GB", "600 MB", in the language's own number format and units ("1,5 Go"). */
+export function formatBytes(bytes: number, m: Messages = t()): string {
+  const gb = bytes >= 1024 ** 3;
+  const value = gb ? Math.round((bytes / 1024 ** 3) * 10) / 10 : Math.round(bytes / (1024 * 1024));
+  return m.size(new Intl.NumberFormat(m.lang, { minimumFractionDigits: gb ? 1 : 0 }).format(value), gb ? "GB" : "MB");
 }
 
 const MESSAGE_TIMEOUT_MS = 30_000;

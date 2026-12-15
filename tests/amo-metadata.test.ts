@@ -31,7 +31,7 @@ describe("amoMetadata", () => {
     const page = amoMetadata("notes", reviewerDoc, listings);
     const locales = ["de", "en-US", "es-AR", "es-CL", "es-ES", "es-MX", "fr", "it", "pt-BR"];
     for (const field of ["name", "summary", "description", "homepage"]) expect([field, Object.keys(page[field]).sort()]).toEqual([field, locales]);
-    for (const name of Object.values<string>(page.name)) expect(name).toMatch(/^WA Export ?: .*WhatsApp Web.*/);
+    for (const name of Object.values<string>(page.name)) expect(name).toMatch(/^WA Export\s?: .*WhatsApp Web.*/);
     expect(page.homepage["en-US"]).toBe(`${SITE_URL}/`);
     expect(page.homepage["es-MX"]).toBe(`${SITE_URL}/es/`);
     expect(page.tags).toContain("whatsapp");
