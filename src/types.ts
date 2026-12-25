@@ -22,6 +22,7 @@ export interface WaMessage {
   fromMe: boolean;
   type: string; // raw WhatsApp type: chat, image, ptt, document, revoked, ...
   timestamp: number | null; // unix seconds
+  position?: number; // place in the open chat, for ordering only; absent when unknown, and never exported
   sender: { jid: string | null; name: string | null };
   text: string; // caption for media messages, body otherwise; "" if none
   quoted: QuotedMessage | null;

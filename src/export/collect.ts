@@ -128,7 +128,8 @@ export async function collect(o: CollectOptions): Promise<CollectResult> {
     return fatal("nothing_readable", t().nothingReadable);
   }
 
-  const records: ExportRecord[] = applyOrdering(found, o.orderingId).map((m) => ({ ...m, exportedMedia: null, problems: [] }));
+  // `position` has done its job once sorted: messages.json writes every field of a record.
+  const records: ExportRecord[] = applyOrdering(found, o.orderingId).map(({ position: _, ...m }) => ({ ...m, exportedMedia: null, problems: [] }));
   for (const r of records) {
     // Polls, locations, contact cards… have no text or file we can export; say so.
     if (!r.text && !r.media && r.type !== "revoked") {
