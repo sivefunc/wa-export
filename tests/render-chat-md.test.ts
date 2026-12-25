@@ -61,6 +61,11 @@ describe("renderChatMd", () => {
     );
   });
 
+  it("says when WhatsApp had more messages selected than were read", () => {
+    const md = renderChatMd(bundle([record()], [problem(null, "selection_incomplete")]));
+    expect(md).toContain("## Export problems\n\n- WhatsApp had more messages selected than could be read, so some are missing here\n");
+  });
+
   it("problemLines gives the same plain lines for the UI summary", () => {
     const r = record({ timestamp: T, sender: { jid: "1", name: "Ana" }, media: media("voice") }, { problems: [problem(null, "media_expired")] });
     r.problems[0].messageId = r.id;

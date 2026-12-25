@@ -12,10 +12,31 @@
 //   2026-12-14 (2.3000.1058925602): the label is now "Forward", and a forwarded message's "Forwarded" mark
 //   has the same icon, so look outside message rows.
 // - The "N selected" counter is a leaf <span aria-live="polite">.
+// - Consecutive photos without a caption are drawn as one row, with one checkbox for all of them:
+//   <div data-testid="image-album" data-id="album-<first id>-<last id>-<count>">. No message has that id;
+//   the photos are ordinary messages. 2026-12-25 (2.3000.1060750762).
 export const SEL = {
-  messageRow: ['[data-testid^="conv-msg-"][data-id]', '[data-id^="true_"]', '[data-id^="false_"]'].join(","),
+  messageRow: ['[data-testid^="conv-msg-"][data-id]', '[data-id^="true_"]', '[data-id^="false_"]', '[data-id^="album-"]'].join(","),
   checkbox: ['input[type="checkbox"]', '[role="checkbox"]'].join(","),
   chatRoot: "#main",
   forwardButton: ["Forward messages", "Forward"].flatMap((l) => [`button[aria-label="${l}"]`, `[role="button"][aria-label="${l}"]`]).join(","),
   forwardIconTitle: "ic-fast-forward",
+  selectedCounter: 'span[aria-live="polite"]',
 };
+
+export interface PhotoGroup {
+  first: string; // bare id of the first photo
+  last: string;
+  count: number;
+}
+
+/** The photos behind the data-id of a row WhatsApp grouped; null for an ordinary message's id. */
+export function parsePhotoGroup(domId: string): PhotoGroup | null {
+  const m = /^album-([^-]+)-([^-]+)-(\d+)$/.exec(domId);
+  return m && { first: m[1]!, last: m[2]!, count: Number(m[3]) };
+}
+
+/** How many messages the selected rows stand for: a grouped row counts as its photos, as in WhatsApp. */
+export function countMessages(domIds: string[]): number {
+  return domIds.reduce((n, id) => n + (parsePhotoGroup(id)?.count ?? 1), 0);
+}

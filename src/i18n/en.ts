@@ -95,6 +95,7 @@ export const en: Messages = {
     message_not_found: "this message could not be read",
     media_error: "could not be exported",
     unsupported_type: "can't be exported yet",
+    selection_incomplete: "WhatsApp had more messages selected than could be read, so some are missing here",
   },
   unknownTime: "unknown time",
   problemUnknownMessage: (id, problem) => `Message ${id}: ${problem}`,

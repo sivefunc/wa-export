@@ -1,5 +1,5 @@
 import { createRpcClient, windowTransport } from "../src/bridge/rpc";
-import { SelectionTracker } from "../src/dom/selection-tracker";
+import { selectedInWhatsApp, SelectionTracker } from "../src/dom/selection-tracker";
 import { collect } from "../src/export/collect";
 import { getWriter } from "../src/export/writers";
 import { useLanguage } from "../src/i18n";
@@ -18,6 +18,7 @@ export default defineContentScript({
     const controller = createExportController({
       setState: ui.setState,
       loadSettings,
+      selectedInWhatsApp: () => selectedInWhatsApp(document),
       collect: (o) => collect({ ...o, rpc }),
       getWriter,
       save: saveBlob,

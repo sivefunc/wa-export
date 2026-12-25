@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { checkedState, isSelectionModeActive, SelectionTracker, type SelectionSnapshot } from "../src/dom/selection-tracker";
+import { checkedState, isSelectionModeActive, selectedInWhatsApp, SelectionTracker, type SelectionSnapshot } from "../src/dom/selection-tracker";
 
 type Box = { top: number; height: number };
 const boxes = new WeakMap<Element, Box>();
@@ -38,6 +38,22 @@ function nestedRow(id: string, checked: boolean, top: number) {
   setBox(row, { top, height: 50 });
   setBox(box, { top: top + 15, height: 20 });
   return { row, box };
+}
+
+/** Photos WhatsApp grouped into one row (live 2026-12-25): one checkbox, and an id no message has. */
+function photoGroup(id: string, checked: boolean, top: number) {
+  const { row, box } = nestedRow(id, checked, top);
+  row.dataset.testid = "image-album";
+  return { row, box };
+}
+
+/** WhatsApp's "N selected" in the selection toolbar. */
+function counter(text: string) {
+  const span = document.createElement("span");
+  span.setAttribute("aria-live", "polite");
+  span.textContent = text;
+  main().append(span);
+  return span;
 }
 
 /** A message row whose checkbox is a sibling, matched by vertical position. */
@@ -134,6 +150,26 @@ describe("SelectionTracker", () => {
     expect(t.snapshot()).toEqual({ active: true, ids: ["A"] });
   });
 
+  it("a ticked row of grouped photos is selected, and a message beside it isn't", () => {
+    const { box } = nestedRow("A", false, 100);
+    box.remove(); // not drawn yet: it must not read the group's checkbox instead
+    photoGroup("album-P1-P5-5", true, 150);
+    nestedRow("B", false, 200);
+    const { t } = tracker();
+    t.reconcile();
+    expect(t.snapshot()).toEqual({ active: true, ids: ["album-P1-P5-5"] });
+  });
+
+  it("a group that gets another photo replaces the old one instead of counting twice", () => {
+    const { row } = photoGroup("album-P1-P5-5", true, 100);
+    photoGroup("album-P7-P9-3", true, 200);
+    const { t } = tracker();
+    t.reconcile();
+    row.dataset.id = "album-P1-P6-6";
+    t.reconcile();
+    expect(t.snapshot().ids).toEqual(["album-P7-P9-3", "album-P1-P6-6"]);
+  });
+
   it("sibling checkbox matched by geometry", () => {
     siblingRow("A", false, 100);
     siblingRow("B", true, 200);
@@ -207,6 +243,28 @@ describe("SelectionTracker", () => {
     box.setAttribute("aria-checked", "true");
     t.reconcile();
     expect(changes.map((c) => c.ids)).toEqual([[], ["A"]]);
+  });
+});
+
+describe("selectedInWhatsApp", () => {
+  it("reads WhatsApp's counter in any language", () => {
+    const span = counter("0 selected");
+    expect(selectedInWhatsApp(document)).toBe(0);
+    for (const [text, n] of [["5 selected", 5], ["6 seleccionados", 6], ["Ausgewählt: 1.234", 1234]] as const) {
+      span.textContent = text;
+      expect(selectedInWhatsApp(document)).toBe(n);
+    }
+  });
+
+  it("is null without a counter it can be sure of", () => {
+    expect(selectedInWhatsApp(document)).toBeNull();
+    const { row } = nestedRow("A", true, 100);
+    row.append(counter("7 votes")); // inside a message
+    expect(selectedInWhatsApp(document)).toBeNull();
+    counter("5 selected");
+    expect(selectedInWhatsApp(document)).toBe(5);
+    counter("2 new messages");
+    expect(selectedInWhatsApp(document)).toBeNull();
   });
 });
 

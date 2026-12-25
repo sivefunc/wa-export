@@ -83,6 +83,7 @@ function renderMessage(r: ExportRecord): string {
 export function problemLines(b: ExportBundle, m: Messages = en): string[] {
   const byId = new Map(b.records.map((r) => [r.id, r]));
   return b.problems.map((p) => {
+    if (p.code === "selection_incomplete") return m.problems.selection_incomplete;
     const r = p.messageId ? byId.get(p.messageId) : undefined;
     if (!r) return m.problemUnknownMessage(p.messageId ?? "unknown", problemText(p, m));
     const [who, when] = [senderOf(r, m), formatLocal(r.timestamp, m)];

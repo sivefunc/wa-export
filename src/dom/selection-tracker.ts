@@ -1,4 +1,4 @@
-import { SEL } from "./selectors";
+import { parsePhotoGroup, SEL } from "./selectors";
 
 export interface SelectionSnapshot {
   active: boolean;
@@ -70,6 +70,14 @@ function hasSelectMode(doc: Document, root: Element, boxes: Checkboxes): boolean
   const rows = onScreen.length ? onScreen : all;
   const withBox = rows.filter((row) => boxes.byRow.has(row)).length;
   return withBox / rows.length >= 0.5;
+}
+
+/** The number in WhatsApp's own "N selected"; null when it can't be read for sure. */
+export function selectedInWhatsApp(doc: Document): number | null {
+  const counters = [...(doc.querySelector(SEL.chatRoot)?.querySelectorAll(SEL.selectedCounter) ?? [])]
+    .filter((el) => !el.children.length && !el.closest(SEL.messageRow))
+    .flatMap((el) => el.textContent?.match(/\d+(?:[.,\s]\d{3})*/) ?? []);
+  return counters.length === 1 ? Number(counters[0]!.replace(/\D/g, "")) : null;
 }
 
 /** The row's checkbox: nested inside it, else the nearest visible one beside it on screen. */
@@ -144,12 +152,24 @@ export class SelectionTracker {
         const id = row.dataset.id;
         const control = id ? findControlForRow(row, boxes) : null;
         const state = control ? checkedState(control) : null;
-        if (state === true) this.ids.add(id!);
+        if (state === true) this.add(id!);
         else if (state === false) this.ids.delete(id!);
       }
     }
     this.emitIfChanged();
     this.onTick();
+  }
+
+  private add(id: string): void {
+    // A group's id changes when photos join it: the new one replaces the old one instead of adding to it.
+    const group = parsePhotoGroup(id);
+    if (group && !this.ids.has(id)) {
+      for (const other of this.ids) {
+        const old = parsePhotoGroup(other);
+        if (old && (old.first === group.first || old.last === group.last)) this.ids.delete(other);
+      }
+    }
+    this.ids.add(id);
   }
 
   private schedule(): void {

@@ -6,13 +6,14 @@ import { createExportController } from "../src/ui/controller";
 import type { UiState } from "../src/ui/state";
 import { record } from "./fixtures/messages";
 
-function setup(result: CollectResult | (() => Promise<CollectResult>), write?: Writer["write"]) {
+function setup(result: CollectResult | (() => Promise<CollectResult>), write?: Writer["write"], selected: number | null = null) {
   const states: UiState[] = [];
   const saved: string[] = [];
   const collected: any[] = [];
   let confirmAnswer: ((ok: boolean) => void) | null = null;
   const c = createExportController({
     setState: (s) => states.push(s),
+    selectedInWhatsApp: () => selected,
     loadSettings: async () => ({ format: "zip", order: "date", longImages: "split", quality: "best", customQuality: 75, theme: "auto" }),
     collect: async (o) => {
       collected.push(o);
@@ -50,6 +51,14 @@ describe("export controller", () => {
     expect(last()).toEqual({ kind: "idle", count: 2 });
     c.selectionChanged({ active: false, ids: [] });
     expect(last()).toEqual({ kind: "hidden" });
+  });
+
+  it("counts every photo of a row WhatsApp grouped, and tells collect what WhatsApp's counter says", async () => {
+    const { c, last, collected } = setup(okResult(), undefined, 6);
+    c.selectionChanged({ active: true, ids: ["album-P1-P5-5", "A"] });
+    expect(last()).toEqual({ kind: "idle", count: 6 });
+    await c.exportNow();
+    expect(collected[0].selectedCount).toBe(6);
   });
 
   it("exports, saves the file and reports done", async () => {
@@ -158,6 +167,7 @@ describe("export controller", () => {
     let answer: boolean | null = null;
     const c = createExportController({
       setState: (s) => states.push(s),
+      selectedInWhatsApp: () => null,
       loadSettings: async () => ({ format: "zip", order: "date", longImages: "split", quality: "best", customQuality: 75, theme: "auto" }),
       collect: async (o) => {
         answer = await o.confirmLargeExport(600 * 1024 * 1024);
