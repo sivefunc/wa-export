@@ -122,6 +122,22 @@ describe("handlers", () => {
     expect(await readWith(ids)).toBe(await readWith(ids.slice(0, 1)));
   });
 
+  it("GET_MESSAGES gives each message its place in the open chat, not in WhatsApp's store of every chat", async () => {
+    const [first, second] = ["M1", "M2"].map((id) => ({ ...raw.chatText, ...storeModel(id, "self@lid") }));
+    const byKey = { [first!.id.$1]: first, [second!.id.$1]: second };
+    const store = [second, storeModel("X", "other@lid"), first]; // loaded in another order
+    const openChat = { id: { _serialized: "self@lid" }, msgs: { getModelsArray: () => [first, second] } };
+    const wpp = fakeWpp(byKey, { getActiveChat: () => openChat }, store);
+    const res = await createHandlers(() => wpp).GET_MESSAGES({ ids: ["M2", "M1"] });
+    expect(res.messages.map((m) => [m.id, m.position])).toEqual([["M2", 1], ["M1", 0]]);
+  });
+
+  it("GET_MESSAGES still answers when WhatsApp's chat has no message list", async () => {
+    const res = await createHandlers(() => fakeWpp({ false_1_A: raw.chatText })).GET_MESSAGES({ ids: ["false_1_A"] });
+    expect(res.failures).toEqual([]);
+    expect(res.messages[0]!.position).toBeUndefined();
+  });
+
   describe("albums", () => {
     // Live 2026-10-24: an album is a type "album" message; its photos carry
     // associationType "MEDIA_ALBUM" and parentMsgKey → the album. The DOM row shows one photo's id.

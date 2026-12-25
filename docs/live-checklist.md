@@ -32,9 +32,11 @@ WhatsApp Web 2.3000.1051605128 · WA-JS 4.7.2 · tested 2026-10-24 on the owner'
 | Group chat, other members' messages | ✅ | | senders with `@lid` ids resolved to their profile names; received image at full size; long formatted message intact |
 | 1:1 chat with an unsaved contact | ✅ | | name from their WhatsApp profile name; links kept as text |
 | Edited message | ✅ | | final text exported (no "edited" mark yet) |
-| HTML format: page opens, media shows and plays | | | pending live run; fictional sample checked in Chromium (light, dark, print to PDF) |
+| HTML format: page opens, media shows and plays | ✅ | | 2026-12-25, WhatsApp 2.3000.1060750762, 0.2.0: texts, 10 photos and 3 documents; no network request when opened. Voice notes, videos and stickers still pending; fictional sample checked in Chromium (light, dark, print to PDF) |
 | HTML format: Save as PDF | | | pending live run |
-| PDF, PNG, JPEG export in WhatsApp | | | pending live run; demo chat checked in Chromium (test:chromium) and a Firefox content script (test:firefox) |
+| PDF, PNG, JPEG export in WhatsApp | ✅ | | 2026-12-25, WhatsApp 2.3000.1060750762, 0.2.0: 11 messages (texts, photos, documents); A4 pages with searchable text, light and dark, small quality. Voice notes, videos, stickers and replies still pending; demo chat checked in Chromium (test:chromium) and a Firefox content script (test:firefox) |
+| Messages sent in the same second | ✅ | | 2026-12-25, WhatsApp 2.3000.1060750762: ten messages in seconds of 3, 3 and 4, ticked from the bottom up and in a mixed order; ZIP, and HTML for the first, match the screen (fix: ties follow the open chat's message list). 0.2.0 kept the ticking order |
+| Photos WhatsApp groups by itself | ❌ | | 2026-12-25, WhatsApp 2.3000.1060750762: consecutive photos without a caption become one row, `data-testid="image-album"` with `data-id="album-<first id>-<last id>-<count>"`, and one checkbox. There is no "album" message behind it. Ticking it counts 5 in WhatsApp and 0 in the extension, and the export leaves the photos out without saying so |
 | Profile pictures (GET_AVATARS over the real bridge) | ✅ | | 8 of 9 jids (`@c.us`, `@lid`, `@g.us`) → JPEG 2–6 KB from `*.whatsapp.net`; an unknown number → left out |
 
 ## Firefox notes

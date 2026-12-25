@@ -247,6 +247,16 @@ describe("collect", () => {
     expect(calls.filter((c) => c.op === "GET_MESSAGES").map((c) => (c.req as any).ids.length)).toEqual([50, 50, 20]);
   });
 
+  it("photos sent in the same second keep the chat's order however they were ticked, across batches", async () => {
+    // Live 2026-12-25: ten photos ticked from the bottom up came out reversed within each second.
+    const photos = Array.from({ length: 60 }, (_, position) => image({ timestamp: 100, position }));
+    const { rpc } = fakeRpc(photos);
+    const res = await collect(options(rpc, photos.map((m) => m.id).reverse()));
+    if (!res.ok) throw new Error(res.error.message);
+    expect(res.bundle.records.map((r) => r.id)).toEqual(photos.map((m) => m.id));
+    expect(res.bundle.records.some((r) => "position" in r)).toBe(false); // messages.json writes every field
+  });
+
   it("uses 30 s timeouts for message ops and about 60 s for a small file", async () => {
     const a = image(); // 1000 bytes
     const { rpc, calls } = fakeRpc([a]);

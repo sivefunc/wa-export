@@ -125,6 +125,16 @@ function serializedIdAmong(candidates: any[], chatId: string | null): string {
   return serialized;
 }
 
+/**
+ * Where each message sits in the open chat, by bare id. Live 2026-12-25 (WhatsApp 2.3000.1060750762): the
+ * chat's own list is in screen order, also for photos sent in the same second. MsgStore holds every chat's
+ * messages, so places there say nothing about this one. Empty when WhatsApp has no such list.
+ */
+function chatPositions(wpp: WppLike): Map<string, number> {
+  const loaded: unknown = wpp.chat.getActiveChat()?.msgs?.getModelsArray?.();
+  return new Map(Array.isArray(loaded) ? loaded.map((m, i) => [m?.id?.id, i]) : []);
+}
+
 /** The album a message belongs to: the album itself, or a photo of one. Observed live 2026-10-24. */
 function albumIdOf(raw: any): string | null {
   if (raw?.type === "album") return raw.id?.id ?? null;
@@ -249,10 +259,12 @@ export function createHandlers(
           })
           .filter((j): j is string => !!j),
       );
+      const positions = chatPositions(wpp);
       // The DOM data-id is the join key for selection and media, so it wins over the model's own id.
       const messages = messagesFound.map(({ id, raw }) => ({
         ...normalizeMessage(raw, (jid) => names.get(jid) ?? null, myJids),
         id,
+        position: positions.get(raw.id?.id),
       }));
       return { messages, failures };
     },

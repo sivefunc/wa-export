@@ -17,7 +17,8 @@ export const orderings: Record<string, Ordering> = {
     get shortLabel() {
       return t().orders.date.shortLabel;
     },
-    compare: (a, b) => (a.timestamp ?? Infinity) - (b.timestamp ?? Infinity) || 0,
+    // Timestamps are whole seconds, so photos sent together tie; the chat's own order decides those.
+    compare: (a, b) => (a.timestamp ?? Infinity) - (b.timestamp ?? Infinity) || (a.position ?? Infinity) - (b.position ?? Infinity) || 0,
   },
 };
 
