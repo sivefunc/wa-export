@@ -37,7 +37,8 @@ Run `pnpm build && pnpm zip`, then:
 
 - **Chrome:** in the [developer dashboard](https://chrome.google.com/webstore/devconsole) (US$5
   one-time registration), add an item, upload `.output/wa-export-<version>-chrome.zip`, and fill in the
-  listing and Privacy tabs. Copy the 32-letter item ID.
+  listing and Privacy tabs. Copy the 32-letter item ID, and the publisher ID from the dashboard's URL:
+  `https://chrome.google.com/webstore/devconsole/<publisher-id>`.
 - **Firefox:** at [AMO](https://addons.mozilla.org/developers/), submit a new add-on on the **listed**
   channel. Upload `.output/wa-export-<version>-firefox.zip`, then the sources zip when asked, with the
   notes from [amo-reviewer-notes.md](amo-reviewer-notes.md) in **Notes to Reviewer**. For screenshots,
@@ -46,9 +47,16 @@ Run `pnpm build && pnpm zip`, then:
 
 ### 2. Get API keys
 
-- **Chrome:** run `pnpm exec wxt submit init` and pick Chrome. It walks through creating a Google
-  Cloud OAuth client and gets the refresh token. You end up with a client ID, a client secret and a
-  refresh token.
+- **Chrome:** releases use version 2 of the Chrome Web Store API, with a Google Cloud service account
+  ([Google's guide](https://developer.chrome.com/docs/webstore/service-accounts)):
+  1. In the [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the
+     **Chrome Web Store API**.
+  2. Create a [service account](https://console.cloud.google.com/iam-admin/serviceaccounts). It needs no
+     roles.
+  3. In the Chrome developer dashboard, under **Settings → Service account**, add the service account's
+     email. A publisher can have only one.
+  4. Back in the Cloud Console, create a **JSON** key for the service account and download it. Keep it out
+     of this repo.
 - **Firefox:** create a key at https://addons.mozilla.org/developers/addon/api/key/. The JWT issuer
   looks like `user:12345:678`. The same key works for `pnpm sign:firefox`.
 
@@ -58,9 +66,17 @@ Settings → Environments → **New environment** `stores`:
 
 - **Required reviewers:** add yourself, so a pushed tag waits for your approval before uploading.
 - **Deployment branches and tags:** "Selected branches and tags", rule `v*` (tags only).
-- **Environment variables** (IDs are not secret): `CHROME_EXTENSION_ID`, `FIREFOX_EXTENSION_ID`.
-- **Environment secrets:** `CHROME_CLIENT_ID`, `CHROME_CLIENT_SECRET`, `CHROME_REFRESH_TOKEN`,
-  `FIREFOX_JWT_ISSUER`, `FIREFOX_JWT_SECRET`.
+- **Environment variables** (IDs are not secret): `CHROME_EXTENSION_ID`, `CHROME_PUBLISHER_ID`,
+  `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL` (`client_email` in the JSON key), `FIREFOX_EXTENSION_ID`.
+- **Environment secrets:** `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY`, `FIREFOX_JWT_ISSUER`, `FIREFOX_JWT_SECRET`.
+
+Set the Chrome key from the file, so its line breaks stay intact, then delete the file:
+
+```sh
+jq -r .private_key key.json | gh secret set CHROME_SERVICE_ACCOUNT_PRIVATE_KEY --env stores
+```
+
+Set `CHROME_EXTENSION_ID` last: it's what makes releases include Chrome.
 
 ### 4. Check the keys
 
@@ -75,6 +91,6 @@ deployment rule while you test this, or the run can't read the keys.
 - **A store rejects the upload:** the other store may already have the new version, and no GitHub
   Release is created. Fix the problem and release a new patch version, because both stores refuse
   the same version twice.
-- **Chrome refresh token expired:** an OAuth app left in "Testing" mode gets tokens that expire after
-  7 days. Set the OAuth consent screen to "In production", then run `pnpm exec wxt submit init`
-  again.
+- **Chrome refuses the key:** check that the service account's email is still listed in the developer
+  dashboard under **Settings → Service account**, and that its key wasn't deleted in the Cloud Console. If
+  it was, create a new JSON key and set the secret again.
