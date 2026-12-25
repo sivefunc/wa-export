@@ -9,6 +9,7 @@ import { exportFilename } from "../src/export/naming";
 import { renderChatMd } from "../src/export/render-chat-md";
 
 const AMO = "https://addons.mozilla.org/en-US/firefox/addon/wa-export-for-whatsapp-web/";
+const CHROME_STORE = "https://chromewebstore.google.com/detail/comibeeohicgmkklhahbnjciihacahbi";
 const REPO = "https://github.com/sivefunc/wa-export";
 
 let out: string;
@@ -96,6 +97,16 @@ describe("website build", () => {
     expect(doc.body.textContent).toMatch(/not affiliated with WhatsApp or Meta/i);
     // The add-on collects nothing; the website itself counts visits, and says so.
     expect(doc.querySelector("footer")!.textContent).toMatch(/This website counts visits with Cloudflare Web Analytics/);
+  });
+
+  it("offers Chrome next to Firefox on every page, in every language and to LLMs", () => {
+    for (const { path, doc } of pages()) {
+      const buttons = [...doc.querySelectorAll<HTMLAnchorElement>("a.cta")].map((a) => new URL(a.href).host);
+      expect([path, buttons]).toEqual([path, ["chromewebstore.google.com", "addons.mozilla.org", "chromewebstore.google.com", "addons.mozilla.org"]]);
+      for (const a of doc.querySelectorAll<HTMLAnchorElement>("a[href*='chromewebstore']")) expect([path, a.href]).toEqual([path, CHROME_STORE]);
+      expect([path, doc.querySelector(".compat")!.textContent!.startsWith("Chrome 111+")]).toEqual([path, true]);
+    }
+    for (const file of ["index.md", "llms.txt"]) expect([file, read(file).includes(CHROME_STORE)]).toEqual([file, true]);
   });
 
   it("declares the WhatsApp screenshot's real size, so the page never stretches it", () => {

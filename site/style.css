@@ -65,7 +65,7 @@ h1 .w { display: inline-block; }
   padding: 14px 24px; border-radius: 12px;
   background: var(--green); color: #04140b; font-weight: 650; font-size: 16px; text-decoration: none;
   box-shadow: 0 0 0 1px var(--green-hi) inset, 0 10px 40px -10px #1daa6199;
-  transition: transform .2s var(--ease), box-shadow .2s;
+  transition: transform .2s var(--ease), box-shadow .2s; margin: 0 5px 10px;
 }
 .cta svg { width: 18px; height: 18px; }
 .cta:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--green-hi) inset, 0 16px 50px -10px #1daa61bb; }
