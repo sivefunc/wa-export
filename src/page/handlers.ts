@@ -1,6 +1,7 @@
 // Read-only RPC handlers running in the WhatsApp page next to WA-JS.
 import { RpcError } from "../bridge/protocol";
 import type { Handlers } from "../bridge/rpc";
+import { parsePhotoGroup, type PhotoGroup } from "../dom/selectors";
 import { idToString, normalizeMessage, senderJidOf } from "./normalize";
 
 /** The subset of window.WPP this extension uses. */
@@ -126,13 +127,20 @@ function serializedIdAmong(candidates: any[], chatId: string | null): string {
 }
 
 /**
- * Where each message sits in the open chat, by bare id. Live 2026-12-25 (WhatsApp 2.3000.1060750762): the
- * chat's own list is in screen order, also for photos sent in the same second. MsgStore holds every chat's
- * messages, so places there say nothing about this one. Empty when WhatsApp has no such list.
+ * The open chat's loaded messages. Live 2026-12-25 (WhatsApp 2.3000.1060750762): the chat's own list is in
+ * screen order, also for photos sent in the same second. MsgStore holds every chat's messages, so places
+ * there say nothing about this one. Empty when WhatsApp has no such list.
  */
-function chatPositions(wpp: WppLike): Map<string, number> {
+function openChatMessages(wpp: WppLike): any[] {
   const loaded: unknown = wpp.chat.getActiveChat()?.msgs?.getModelsArray?.();
-  return new Map(Array.isArray(loaded) ? loaded.map((m, i) => [m?.id?.id, i]) : []);
+  return Array.isArray(loaded) ? loaded : [];
+}
+
+/** Bare ids of the photos in a row WhatsApp grouped: its data-id only names the first and the last. */
+function photosInGroup(chatMessages: any[], { first, last }: PhotoGroup): string[] {
+  const [from, to] = [first, last].map((id) => chatMessages.findIndex((m) => m?.id?.id === id)) as [number, number];
+  if (from < 0 || to < from) return [];
+  return chatMessages.slice(from, to + 1).filter((m) => m?.type === "image" || m?.type === "video").map((m) => m.id.id);
 }
 
 /** The album a message belongs to: the album itself, or a photo of one. Observed live 2026-10-24. */
@@ -227,14 +235,23 @@ export function createHandlers(
 
     async GET_MESSAGES({ ids }) {
       const wpp = await ready();
-      const serializedId = serializedIds(wpp, ids);
-      const settled = await Promise.allSettled(ids.map(async (id) => wpp.chat.getMessageById(serializedId(id))));
-
+      const chatMessages = openChatMessages(wpp);
       const found: { id: string; raw: any }[] = [];
       const failures: { id: string; code: "message_not_found"; detail: string }[] = [];
+      const single = ids.flatMap((id) => {
+        const group = parsePhotoGroup(id);
+        if (!group) return [id];
+        const photos = photosInGroup(chatMessages, group);
+        if (photos.length !== group.count) {
+          failures.push({ id, code: "message_not_found", detail: `a group of ${group.count} photos, ${photos.length} found` });
+        }
+        return photos;
+      });
+      const serializedId = serializedIds(wpp, single);
+      const settled = await Promise.allSettled(single.map(async (id) => wpp.chat.getMessageById(serializedId(id))));
       settled.forEach((r, i) => {
-        if (r.status === "fulfilled" && r.value) found.push({ id: ids[i], raw: r.value });
-        else failures.push({ id: ids[i], code: "message_not_found", detail: r.status === "rejected" ? errorText(r.reason) : "empty result" });
+        if (r.status === "fulfilled" && r.value) found.push({ id: single[i]!, raw: r.value });
+        else failures.push({ id: single[i]!, code: "message_not_found", detail: r.status === "rejected" ? errorText(r.reason) : "empty result" });
       });
 
       const messagesFound = expandAlbums(wpp, found);
@@ -259,7 +276,7 @@ export function createHandlers(
           })
           .filter((j): j is string => !!j),
       );
-      const positions = chatPositions(wpp);
+      const positions = new Map(chatMessages.map((m, i) => [m?.id?.id, i]));
       // The DOM data-id is the join key for selection and media, so it wins over the model's own id.
       const messages = messagesFound.map(({ id, raw }) => ({
         ...normalizeMessage(raw, (jid) => names.get(jid) ?? null, myJids),

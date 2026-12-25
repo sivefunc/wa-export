@@ -3,6 +3,7 @@ import type { PageRpc } from "../bridge/rpc";
 import { t, type Messages } from "../i18n";
 import type { ChatInfo, ExportBundle, ExportProblem, ExportRecord, ProblemCode, WaMessage } from "../types";
 import { assignMediaPaths } from "./naming";
+import { countMessages } from "../dom/selectors";
 import { applyOrdering } from "./orderings";
 
 const AVATARS_TIMEOUT_MS = 30_000;
@@ -49,6 +50,7 @@ export interface CollectProgress {
 
 export interface CollectOptions {
   ids: string[];
+  selectedCount?: number | null; // what WhatsApp says is selected, when it can be read
   rpc: PageRpc;
   orderingId: string;
   confirmLargeExport(totalBytes: number): Promise<boolean>;
@@ -103,9 +105,9 @@ async function collectAvatars(rpc: PageRpc, chat: ChatInfo, records: ExportRecor
 }
 
 export async function collect(o: CollectOptions): Promise<CollectResult> {
-  if (!o.ids.length) return fatal("nothing_selected", t().nothingSelected);
+  if (!o.ids.length) return o.selectedCount ? fatal("nothing_readable", t().nothingReadable) : fatal("nothing_selected", t().nothingSelected);
 
-  o.onProgress({ stage: "reading", done: 0, total: o.ids.length });
+  o.onProgress({ stage: "reading", done: 0, total: countMessages(o.ids) });
   const health = await o.rpc.call("HEALTH", {}, MESSAGE_TIMEOUT_MS).catch(() => null);
   if (!health?.ready) return fatal("not_ready", t().notReady);
 
@@ -126,6 +128,12 @@ export async function collect(o: CollectOptions): Promise<CollectResult> {
   }
   if (!found.length) {
     return fatal("nothing_readable", t().nothingReadable);
+  }
+  // A kind of row we don't know would otherwise be left out without a word. Reading more than WhatsApp
+  // counts is fine: an album message stands for its photos.
+  const unread = (o.selectedCount ?? 0) - found.length;
+  if (unread > problems.length) {
+    problems.push({ messageId: null, code: "selection_incomplete", detail: `${o.selectedCount} selected in WhatsApp, ${found.length} read` });
   }
 
   // `position` has done its job once sorted: messages.json writes every field of a record.

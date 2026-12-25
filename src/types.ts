@@ -39,7 +39,8 @@ export type ProblemCode =
   | "media_timeout"
   | "view_once_skipped"
   | "media_error"
-  | "unsupported_type";
+  | "unsupported_type"
+  | "selection_incomplete"; // WhatsApp had more messages selected than we could read
 
 export interface ExportProblem {
   messageId: string | null;

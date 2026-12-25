@@ -257,6 +257,32 @@ describe("collect", () => {
     expect(res.bundle.records.some((r) => "position" in r)).toBe(false); // messages.json writes every field
   });
 
+  describe("compared with what WhatsApp says is selected", () => {
+    const withCount = async (selectedCount: number | null, ids: (m: WaMessage[]) => string[] = (m) => m.map((x) => x.id)) => {
+      const messages = [msg(), msg()];
+      const res = await collect(options(fakeRpc(messages).rpc, ids(messages), { selectedCount }));
+      if (!res.ok) throw new Error(res.error.message);
+      return res.bundle.problems.map((p) => [p.code, p.detail]);
+    };
+
+    it("reading fewer is a problem in the export, never silent", async () => {
+      expect(await withCount(7)).toEqual([["selection_incomplete", "7 selected in WhatsApp, 2 read"]]);
+    });
+
+    it("the same number, more (an album's photos) or no number isn't", async () => {
+      expect([await withCount(2), await withCount(1), await withCount(null)]).toEqual([[], [], []]);
+    });
+
+    it("a message already reported as missing isn't reported twice", async () => {
+      expect(await withCount(3, (m) => [...m.map((x) => x.id), "GONE"])).toEqual([["message_not_found", "msg_not_found"]]);
+    });
+
+    it("nothing readable while WhatsApp has messages selected doesn't ask to select one", async () => {
+      const res = await collect(options(fakeRpc([]).rpc, [], { selectedCount: 5 }));
+      expect(!res.ok && res.error.code).toBe("nothing_readable");
+    });
+  });
+
   it("uses 30 s timeouts for message ops and about 60 s for a small file", async () => {
     const a = image(); // 1000 bytes
     const { rpc, calls } = fakeRpc([a]);

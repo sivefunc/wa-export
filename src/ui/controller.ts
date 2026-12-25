@@ -1,4 +1,5 @@
 import type { SelectionSnapshot } from "../dom/selection-tracker";
+import { countMessages } from "../dom/selectors";
 import type { CollectOptions, CollectResult } from "../export/collect";
 import { problemLines } from "../export/render-chat-md";
 import type { Writer } from "../export/writers";
@@ -9,6 +10,7 @@ import type { UiState } from "./state";
 export interface ControllerDeps {
   setState(s: UiState): void;
   loadSettings(): Promise<Settings>;
+  selectedInWhatsApp(): number | null;
   collect(o: Omit<CollectOptions, "rpc">): Promise<CollectResult>;
   getWriter(id: string): Writer;
   save(blob: Blob, filename: string): void;
@@ -28,7 +30,7 @@ export function createExportController(d: ControllerDeps) {
     state = s;
     d.setState(s);
   };
-  const showSelection = () => set(selection.active ? { kind: "idle", count: selection.ids.length } : { kind: "hidden" });
+  const showSelection = () => set(selection.active ? { kind: "idle", count: countMessages(selection.ids) } : { kind: "hidden" });
 
   return {
     selectionChanged(s: SelectionSnapshot) {
@@ -43,11 +45,13 @@ export function createExportController(d: ControllerDeps) {
       if (running) return;
       running = true;
       exportedKey = selection.ids.join();
+      const selectedCount = d.selectedInWhatsApp();
       try {
         const settings = await d.loadSettings();
         const writer = d.getWriter(settings.format);
         const res = await d.collect({
           ids: [...selection.ids],
+          selectedCount,
           orderingId: settings.order,
           limits: writer.limits,
           avatars: writer.wantsAvatars ?? false,

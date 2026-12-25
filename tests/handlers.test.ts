@@ -138,6 +138,35 @@ describe("handlers", () => {
     expect(res.messages[0]!.position).toBeUndefined();
   });
 
+  describe("photos WhatsApp grouped into one row", () => {
+    // Live 2026-12-25: the row's id is "album-<first>-<last>-<count>" and there's no "album" message.
+    const model = (id: string, type = "image") => ({ ...raw.imageWithCaption, type, caption: `photo ${id}`, ...storeModel(id, "self@lid") });
+    const setup = (chat: any[]) => {
+      const byKey = Object.fromEntries(chat.map((m) => [m.id.$1, m]));
+      const openChat = { id: { _serialized: "self@lid" }, msgs: { getModelsArray: () => chat } };
+      return createHandlers(() => fakeWpp(byKey, { getActiveChat: () => openChat }, [...chat].reverse()));
+    };
+
+    it("exports every photo in it, in the chat's order, and nothing around it", async () => {
+      const chat = [model("P0"), model("P1"), model("P2", "video"), model("N", "e2e_notification"), model("P3"), model("P4")];
+      const res = await setup(chat).GET_MESSAGES({ ids: ["album-P1-P3-3"] });
+      expect(res.messages.map((m) => m.id)).toEqual(["P1", "P2", "P3"]);
+      expect(res.failures).toEqual([]);
+    });
+
+    it("says so when some of its photos can't be found, and exports the rest", async () => {
+      const res = await setup([model("P1"), model("P3")]).GET_MESSAGES({ ids: ["album-P1-P3-3"] });
+      expect(res.messages.map((m) => m.id)).toEqual(["P1", "P3"]);
+      expect(res.failures).toEqual([{ id: "album-P1-P3-3", code: "message_not_found", detail: "a group of 3 photos, 2 found" }]);
+    });
+
+    it("says so when the group isn't in the chat's list at all", async () => {
+      const res = await setup([model("P1")]).GET_MESSAGES({ ids: ["album-P8-P9-2", "P1"] });
+      expect(res.messages.map((m) => m.id)).toEqual(["P1"]);
+      expect(res.failures.map((f) => f.detail)).toEqual(["a group of 2 photos, 0 found"]);
+    });
+  });
+
   describe("albums", () => {
     // Live 2026-10-24: an album is a type "album" message; its photos carry
     // associationType "MEDIA_ALBUM" and parentMsgKey → the album. The DOM row shows one photo's id.

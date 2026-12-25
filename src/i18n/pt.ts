@@ -95,6 +95,7 @@ export const pt: Messages = {
     message_not_found: "não foi possível ler esta mensagem",
     media_error: "não foi possível exportar",
     unsupported_type: "ainda não pode ser exportada",
+    selection_incomplete: "No WhatsApp havia mais mensagens selecionadas do que foi possível ler, então faltam algumas aqui",
   },
   unknownTime: "horário desconhecido",
   problemUnknownMessage: (id, problem) => `Mensagem ${id}: ${problem}`,

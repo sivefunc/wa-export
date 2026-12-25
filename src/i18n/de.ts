@@ -95,6 +95,7 @@ export const de: Messages = {
     message_not_found: "diese Nachricht konnte nicht gelesen werden",
     media_error: "konnte nicht exportiert werden",
     unsupported_type: "kann noch nicht exportiert werden",
+    selection_incomplete: "In WhatsApp waren mehr Nachrichten ausgewählt, als gelesen werden konnten. Hier fehlen also einige",
   },
   unknownTime: "unbekannte Uhrzeit",
   problemUnknownMessage: (id, problem) => `Nachricht ${id}: ${problem}`,
