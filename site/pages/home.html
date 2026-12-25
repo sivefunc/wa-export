@@ -11,6 +11,10 @@
     <h1>{{h1Words}}</h1>
     <p class="lede">{{lede}}</p>
     <div class="ctas">
+      <a class="cta" href="{{chromeStore}}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        {{addToChrome}}
+      </a>
       <a class="cta" href="{{amo}}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         {{addToFirefox}}
@@ -121,9 +125,13 @@ Here's the mockup for v0.2
 
   <section class="final reveal" aria-labelledby="final-title">
     <h2 id="final-title">{{finalTitle}}</h2>
+    <a class="cta" href="{{chromeStore}}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      {{addToChrome}}
+    </a>
     <a class="cta" href="{{amo}}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       {{addToFirefox}}
     </a>
-    <p class="compat">{{chrome}}</p>
+    <p class="compat">{{compat}}</p>
   </section>

@@ -1,6 +1,6 @@
 # WA Export
 
-> A free, open-source browser add-on (Firefox 140+, Firefox for Android 142+; Chrome from source) that exports the WhatsApp Web messages you select to a ZIP (chat.md + messages.json + media/, made for coding agents), an HTML page, a PDF or a PNG/JPEG image. Read-only, no servers, no analytics. Not affiliated with WhatsApp or Meta.
+> A free, open-source browser extension (Chrome 111+, Firefox 140+, Firefox for Android 142+) that exports the WhatsApp Web messages you select to a ZIP (chat.md + messages.json + media/, made for coding agents), an HTML page, a PDF or a PNG/JPEG image. Read-only, no servers, no analytics. Not affiliated with WhatsApp or Meta.
 
 ## Docs
 
@@ -16,8 +16,9 @@
 
 ## Install
 
+- [Chrome Web Store listing](https://chromewebstore.google.com/detail/comibeeohicgmkklhahbnjciihacahbi): install for Chrome 111+
 - [Firefox Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/wa-export-for-whatsapp-web/): install for Firefox and Firefox for Android
-- [Build from source](https://github.com/sivefunc/wa-export#install): Chrome/Chromium 111+ until the Chrome Web Store listing is up
+- [Build from source](https://github.com/sivefunc/wa-export#install): for development, or to check the code yourself
 
 ## Optional
 

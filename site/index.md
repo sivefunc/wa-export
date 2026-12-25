@@ -1,11 +1,11 @@
 # WA Export: save WhatsApp Web chats as files
 
-> A free, open-source Firefox add-on. Select messages in WhatsApp Web, click **Export**, and get a ZIP for
+> A free, open-source extension for Chrome and Firefox. Select messages in WhatsApp Web, click **Export**, and get a ZIP for
 > coding agents (`chat.md`, `messages.json`, `media/`), or an HTML page, PDF or image for people.
 > Read-only, and everything runs on your computer.
 
-- Install: [Add to Firefox](https://addons.mozilla.org/en-US/firefox/addon/wa-export-for-whatsapp-web/) (Firefox 140+, Firefox for Android 142+)
-- Chrome: not on the Chrome Web Store yet; [build it from source](https://github.com/sivefunc/wa-export#install)
+- Chrome: [Add to Chrome](https://chromewebstore.google.com/detail/comibeeohicgmkklhahbnjciihacahbi) (Chrome 111+)
+- Firefox: [Add to Firefox](https://addons.mozilla.org/en-US/firefox/addon/wa-export-for-whatsapp-web/) (Firefox 140+, Firefox for Android 142+)
 - Source: <https://github.com/sivefunc/wa-export> (MIT License)
 - Website: <%SITE_URL%/>
 
@@ -81,8 +81,8 @@ risk isn't zero. Privacy policy: <https://github.com/sivefunc/wa-export/blob/mai
 
 ## Export your first chat.
 
-[Add to Firefox](https://addons.mozilla.org/en-US/firefox/addon/wa-export-for-whatsapp-web/). On Chrome,
-[build it from source](https://github.com/sivefunc/wa-export#install) until the Chrome Web Store listing is up.
+[Add to Chrome](https://chromewebstore.google.com/detail/comibeeohicgmkklhahbnjciihacahbi) or
+[Add to Firefox](https://addons.mozilla.org/en-US/firefox/addon/wa-export-for-whatsapp-web/).
 
 ---
 

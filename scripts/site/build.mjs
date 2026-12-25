@@ -32,6 +32,9 @@ const AMO = "https://addons.mozilla.org/en-US/firefox/addon/wa-export-for-whatsa
 // Without a language in the address, Firefox Add-ons shows the page in the visitor's language.
 const AMO_ANY_LANGUAGE = "https://addons.mozilla.org/firefox/addon/wa-export-for-whatsapp-web/";
 
+// The Chrome Web Store follows the visitor's language on its own.
+const CHROME_STORE = "https://chromewebstore.google.com/detail/comibeeohicgmkklhahbnjciihacahbi";
+
 /** Every page, and where it lives in a given language. */
 export const PAGES = [
   { id: "home", template: "pages/home.html", path: (t) => t.path, title: "title", description: "description" },
@@ -76,14 +79,14 @@ function renderPages(source) {
               alternateName: "WA Export",
               description: t.description,
               applicationCategory: "BrowserApplication",
-              operatingSystem: "Firefox 140+, Firefox for Android 142+",
+              operatingSystem: "Chrome 111+, Firefox 140+, Firefox for Android 142+",
               url: own,
               downloadUrl: AMO,
               inLanguage: LANGUAGES.map((c) => texts[c].hreflang),
               license: "https://opensource.org/licenses/MIT",
               isAccessibleForFree: true,
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-              sameAs: ["https://github.com/sivefunc/wa-export", AMO],
+              sameAs: ["https://github.com/sivefunc/wa-export", AMO, CHROME_STORE],
             }
           : {
               "@context": "https://schema.org",
@@ -102,6 +105,7 @@ function renderPages(source) {
         home: `/${t.path}`,
         pdfPage: `/${PAGES[1].path(t)}`,
         amo: code === "en" ? AMO : AMO_ANY_LANGUAGE,
+        chromeStore: CHROME_STORE,
         h1Words: t.h1.split(" ").map((w) => `<span class="w">${w}</span>`).join(" "),
         alternates: [
           ...LANGUAGES.map((c) => `<link rel="alternate" hreflang="${texts[c].hreflang}" href="${url(page, c)}">`),
