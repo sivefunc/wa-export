@@ -23,7 +23,7 @@ const status = () => root().querySelector("[role=status]")!.textContent;
 const shown = () => [...root().querySelectorAll<HTMLSelectElement>("select, input")].map((f) => f.name);
 
 function open(result: Awaited<ReturnType<PopupDeps["selectMode"]>> = "on") {
-  const deps = { selectMode: vi.fn(async () => result), openWhatsApp: vi.fn() };
+  const deps = { selectMode: vi.fn(async () => result), openWhatsApp: vi.fn(), version: "1.2.3" };
   return renderPopup(root(), deps).then(() => deps);
 }
 
@@ -88,6 +88,11 @@ describe("popup", () => {
     change("format", "pdf");
     await vi.waitFor(() => expect(shown()).toContain("quality"));
     expect(document.activeElement).toBe(select("format"));
+  });
+
+  it.each(["on", "not_whatsapp"] as const)("ends with the add-on's version (%s)", async (result) => {
+    await open(result);
+    expect(root().lastElementChild!.textContent).toBe("v1.2.3");
   });
 
   it("speaks the browser's language", async () => {

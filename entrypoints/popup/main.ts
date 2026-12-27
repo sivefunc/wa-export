@@ -6,5 +6,6 @@ useLanguage(browser.i18n.getUILanguage());
 document.documentElement.lang = t().lang;
 void renderPopup(document.getElementById("app")!, {
   selectMode: requestSelectMode,
+  version: browser.runtime.getManifest().version,
   openWhatsApp: () => void browser.tabs.create({ url: "https://web.whatsapp.com/" }).then(() => window.close()),
 });

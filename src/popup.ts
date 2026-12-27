@@ -8,6 +8,7 @@ export interface PopupDeps {
   /** Turn on Select messages in the tab the popup was opened on. */
   selectMode(): Promise<SelectAnswer>;
   openWhatsApp(): void;
+  version: string; // the add-on's own
 }
 
 const NEXT_STEP: Record<SelectAnswer, () => string> = {
@@ -37,7 +38,7 @@ export async function renderPopup(root: HTMLElement, deps: PopupDeps): Promise<v
   const el = builder(root.ownerDocument);
   const status = el("p", { role: "status" });
   const form = el("div", { class: "fields" }, fields(el, settings));
-  root.replaceChildren(el("h1", {}, el("img", { src: "/icon/48.png", alt: "" }), "WA Export"), status, form);
+  root.replaceChildren(el("h1", {}, el("img", { src: "/icon/48.png", alt: "" }), "WA Export"), status, form, el("p", { class: "version" }, `v${deps.version}`));
 
   form.addEventListener("change", async (event) => {
     const { name, value } = event.target as HTMLSelectElement;
