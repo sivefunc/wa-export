@@ -9,6 +9,7 @@ WhatsApp Web 2.3000.1051605128 · WA-JS 4.7.2 · tested 2026-10-24 on the owner'
 | Selection spanning a long scroll | ✅ | | 5 ids tracked after scrolling up 12 screens |
 | Selection survives scrolling with 48 rows loaded | ✅ | | 2026-11-06: 14 ticked (images, voice notes, a document, texts); 90 samples while scrolling, WhatsApp's "14 selected" = "Export 14" every time; ZIP with 11 media files, no problems |
 | Escape in the settings menu keeps the selection | ✅ | | 2026-11-06: WhatsApp has keydown capture listeners on window and document. Escape closes the submenu, then the menu, with "1 selected" kept; with the menu closed, Escape cancels the selection as before |
+| Toolbar icon turns on Select messages | ✅ | | 2026-12-27, WhatsApp 2.3000.1060895399, self-chat: on in 0.1–0.4 s; ticks kept when it was already on; two quick clicks; with the chat's ⋮ menu or the chat list's menu already open; no chat open; WhatsApp loaded before the extension. The popup page was opened as a background tab, not by pressing the icon. Groups and channels pending |
 | Leaving select mode clears | ✅ | | "Cancel selection" → `{active:false, ids:[]}` |
 | Export button placement | ✅ | ✅ | in the toolbar right after Forward; summary panel above it |
 | Export button placement with a forwarded message on screen | ✅ | ✅ | 2026-12-14, WhatsApp 2.3000.1058925602: after Forward (fix: the label changed and the message's own forward icon was picked first) |

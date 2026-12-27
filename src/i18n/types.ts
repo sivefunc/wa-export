@@ -59,6 +59,13 @@ export interface Messages {
   qualities: Record<Quality, Choice>;
   longImageChoices: Record<LongImages, Choice>;
 
+  // The toolbar icon's popup: what to do next once it turned on Select messages, or why it couldn't
+  popupReady: string;
+  popupNoChat: string;
+  popupUnavailable: string;
+  popupNotWhatsApp: string;
+  openWhatsApp: string;
+
   // Exported pages, PDFs and images
   you: string;
   unknown: string;

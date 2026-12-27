@@ -1,10 +1,9 @@
-import { orderings } from "../export/orderings";
-import { writerCatalog } from "../export/writers/catalog";
 import { t } from "../i18n";
-import { CUSTOM_QUALITY, longImageChoices, qualityChoices, themeChoices, type Settings } from "../settings";
+import { CUSTOM_QUALITY, type Settings } from "../settings";
 import { builder, type Builder, type Child } from "./dom";
 import { KEY_EVENT } from "./key-guard";
 import { findForwardButton, toolbarSlot } from "./placement";
+import { settingsFor, type SettingName } from "./setting-list";
 import { buttonLabel, progressFraction, type UiState } from "./state";
 
 export interface ExportUi {
@@ -103,55 +102,12 @@ const ICONS = {
     "m9.25 22-.4-3.2a7.6 7.6 0 0 1-1.18-.68l-2.97 1.25-2.75-4.75 2.58-1.95a7.6 7.6 0 0 1 0-1.34L1.95 9.38l2.75-4.76 2.97 1.25c.37-.27.77-.5 1.18-.67l.4-3.2h5.5l.4 3.2c.42.17.81.4 1.18.67l2.97-1.25 2.75 4.76-2.58 1.95a7.6 7.6 0 0 1 0 1.34l2.58 1.95-2.75 4.75-2.97-1.25c-.37.27-.76.5-1.18.68l-.4 3.2h-5.5Zm2.8-6.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z",
   format: "M8 18h8v-2H8v2Zm0-4h8v-2H8v2Zm-2 8a2 2 0 0 1-2-2V4c0-1.1.9-2 2-2h8l6 6v12a2 2 0 0 1-2 2H6Zm7-13V4H6v16h12V9h-5Z",
   order: "M3 18v-2h6v2H3Zm0-5v-2h12v2H3Zm0-5V6h18v2H3Z",
-  image: "M5 21a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5Zm1-4h12l-3.75-5-3 4L9 13l-3 4Z",
+  longImages: "M5 21a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5Zm1-4h12l-3.75-5-3 4L9 13l-3 4Z",
   quality: "M3 17v-2h4v2H3Zm0-4v-2h8v2H3Zm0-4V7h12v2H3Zm13 8.5L12.5 14l1.4-1.4 2.1 2.1 4.6-4.6L22 11.5l-6 6Z",
   theme: "M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm1-2.07a8 8 0 0 0 0-15.86v15.86Z",
   caret: "M10 17V7l5 5-5 5Z",
   check: "M9.55 18 3.85 12.3l1.43-1.42 4.27 4.27 9.18-9.18 1.42 1.43L9.55 18Z",
 };
-
-type SettingName = Exclude<keyof Settings, "customQuality">;
-
-interface Choice {
-  id: string;
-  text: string;
-  hint: string;
-}
-
-const IMAGE_FORMATS = new Set(["png", "jpeg"]);
-const RASTER_FORMATS = new Set(["pdf", "png", "jpeg"]);
-const LOOK_FORMATS = new Set(["html", "pdf", "png", "jpeg"]); // formats with the WhatsApp look
-
-const MENU: {
-  name: SettingName; // its text is t()[name]
-  icon: keyof typeof ICONS;
-  choices: (s: Settings) => Choice[];
-  value?: (s: Settings, current: Choice) => string; // the item's value text, when not just the choice's
-  when?: (s: Settings) => boolean;
-}[] = [
-  { name: "format", icon: "format", choices: () => Object.values(writerCatalog).map((w) => ({ id: w.id, text: w.fileType, hint: w.description })) },
-  { name: "order", icon: "order", choices: () => Object.values(orderings).map((o) => ({ id: o.id, text: o.shortLabel, hint: o.label })) },
-  {
-    name: "theme",
-    icon: "theme",
-    choices: () => Object.values(themeChoices).map((c) => ({ id: c.id, text: c.shortLabel, hint: c.hint })),
-    when: (s) => LOOK_FORMATS.has(s.format),
-  },
-  {
-    name: "longImages",
-    icon: "image",
-    choices: () => Object.values(longImageChoices).map((c) => ({ id: c.id, text: c.shortLabel, hint: c.hint })),
-    when: (s) => IMAGE_FORMATS.has(s.format),
-  },
-  {
-    name: "quality",
-    icon: "quality",
-    choices: (s) =>
-      Object.values(qualityChoices).map((c) => ({ id: c.id, text: c.shortLabel, hint: c.id === "custom" ? `${t().percent(s.customQuality)} · ${c.hint}` : c.hint })),
-    value: (s, current) => (s.quality === "custom" ? t().customPercent(s.customQuality) : current.text),
-    when: (s) => RASTER_FORMATS.has(s.format),
-  },
-];
 
 interface MenuState {
   settings: Settings;
@@ -171,7 +127,7 @@ const LEAVE_MS = 150;
 
 /** The settings menu, with the open submenu (if any) under its item. */
 function menuNode(el: Builder, m: MenuState, fx: Fx): HTMLElement {
-  const entries = MENU.filter((entry) => !entry.when || entry.when(m.settings)).map((entry) => {
+  const entries = settingsFor(m.settings).map((entry) => {
     const choices = entry.choices(m.settings);
     const current = choices.find((c) => c.id === m.settings[entry.name]) ?? choices[0];
     const value = entry.value ? entry.value(m.settings, current) : current.text;
@@ -216,7 +172,7 @@ function menuNode(el: Builder, m: MenuState, fx: Fx): HTMLElement {
       el(
         "button",
         { class: "item", role: "menuitem", "aria-haspopup": "menu", "aria-expanded": String(open), "data-sub": entry.name },
-        el("span", { class: "icon" }, el.icon(ICONS[entry.icon])),
+        el("span", { class: "icon" }, el.icon(ICONS[entry.name])),
         el("span", { class: "text" }, t()[entry.name]),
         el("span", { class: "value" }, value),
         el("span", { class: "caret" }, el.icon(ICONS.caret)),

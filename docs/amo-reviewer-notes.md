@@ -6,7 +6,8 @@ Mozilla allows 3,000 characters below the line; the release stops if it's longer
 
 ---
 
-**What it does.** In WhatsApp Web's "Select messages" mode, the add-on adds an Export button. It reads only
+**What it does.** In WhatsApp Web's "Select messages" mode, the add-on adds an Export button. The toolbar icon's
+popup turns that mode on in the open chat, by clicking WhatsApp's own menu, and shows the settings. It reads only
 the selected messages and their files and saves them as one file (ZIP, HTML, PDF or image), locally. No
 background script, no analytics; the only permission is `storage` (export settings).
 
@@ -40,5 +41,5 @@ WhatsApp Web already shows: `GET_AVATARS` in `src/page/handlers.ts` only fetches
 loads nothing. `tests/no-eval.test.ts` and `tests/bundle.test.ts` enforce this.
 
 **Testing.** WhatsApp Web needs an account on a phone, so we can't provide credentials. With any account: open a
-chat, choose ⋮ → Select messages, tick a few, and click Export next to Forward. Without one,
+chat, click the add-on's icon (or ⋮ → Select messages), tick a few, and click Export next to Forward. Without one,
 `pnpm test:firefox` runs the writers in a Firefox content script on a fictional chat.
