@@ -41,6 +41,14 @@ describe.each(["chrome-mv3", "firefox-mv3"])("%s manifest", (target) => {
     for (const c of isolated) expect(c.matches).toEqual(["https://web.whatsapp.com/*"]);
   });
 
+  it("opens the popup from the toolbar icon, with no background script", () => {
+    const m = readManifest(target);
+    expect(m.action.default_popup).toBe("popup.html");
+    expect(m.action.default_title).toBe("WA Export");
+    expect(existsSync(`.output/${target}/popup.html`)).toBe(true);
+    expect(m.background).toBeUndefined();
+  });
+
   it("does not start its name with WhatsApp", () => {
     expect(readManifest(target).name.startsWith("WhatsApp")).toBe(false);
   });

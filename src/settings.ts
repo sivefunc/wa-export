@@ -44,7 +44,7 @@ export const qualityChoices: Choices<Quality> = choices(["best", "balanced", "sm
 
 export const CUSTOM_QUALITY = { min: 10, max: 100, step: 5, fallback: 75 };
 
-const clampQuality = (n: unknown) =>
+export const clampQuality = (n: unknown) =>
   typeof n === "number" && Number.isFinite(n)
     ? Math.round(Math.min(CUSTOM_QUALITY.max, Math.max(CUSTOM_QUALITY.min, n)))
     : CUSTOM_QUALITY.fallback;

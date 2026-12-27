@@ -70,6 +70,12 @@ export const de: Messages = {
     split: { label: "Lange Chats in Teile aufteilen (ZIP)", shortLabel: "In Teile aufteilen", hint: "Ein ZIP mit Bildern, zwischen Nachrichten getrennt" },
   },
 
+  popupReady: "Hake die gewünschten Nachrichten an und klicke dann auf „Exportieren“.",
+  popupNoChat: "Öffne zuerst einen Chat und klicke dann noch einmal auf dieses Symbol.",
+  popupUnavailable: "Die Nachrichtenauswahl ließ sich nicht einschalten. Wähle im Chat ⋮ → Nachrichten auswählen.",
+  popupNotWhatsApp: "WA Export funktioniert in WhatsApp Web. Falls es in diesem Tab schon offen ist, lade ihn neu.",
+  openWhatsApp: "WhatsApp Web öffnen",
+
   you: "Du",
   unknown: "Unbekannt",
   forwarded: "Weitergeleitet",

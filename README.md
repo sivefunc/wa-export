@@ -18,7 +18,7 @@ In English, Spanish, French, Portuguese, German and Italian, following the brows
 
 ## Use it
 
-1. Open a chat in WhatsApp Web → ⋮ → **Select messages**.
+1. Open a chat in WhatsApp Web and click the **WA Export icon** in the browser's toolbar. It turns on **Select messages**, the same as ⋮ → **Select messages**, and shows the export settings.
 2. Tick the messages you want. Scrolling is fine; ticks out of view are kept.
 3. Click **Export N**, next to Forward in the selection toolbar. The ⚙ beside it picks the format and its options (the same settings as the extension's options page).
 

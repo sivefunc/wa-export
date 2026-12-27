@@ -15,6 +15,11 @@
 // - Consecutive photos without a caption are drawn as one row, with one checkbox for all of them:
 //   <div data-testid="image-album" data-id="album-<first id>-<last id>-<count>">. No message has that id;
 //   the photos are ordinary messages. 2026-12-25 (2.3000.1060750762).
+// - The chat's ⋮ is a button in #main's header with the icon ic-more-vert. Its menu is drawn outside #main, and
+//   "Select messages" is <button role="menuitem"> with the icon ic-check-box. Their labels are localized, and
+//   WhatsApp's own test ids for them (conversation-menu-button, mi-select-messages) are left out of the page.
+//   "Select chats", in the chat list's menu, has the same icon. While a menu is open its button has
+//   aria-expanded="true", and opening another menu closes it. 2026-12-27 (2.3000.1060895399).
 export const SEL = {
   messageRow: ['[data-testid^="conv-msg-"][data-id]', '[data-id^="true_"]', '[data-id^="false_"]', '[data-id^="album-"]'].join(","),
   checkbox: ['input[type="checkbox"]', '[role="checkbox"]'].join(","),
@@ -22,6 +27,10 @@ export const SEL = {
   forwardButton: ["Forward messages", "Forward"].flatMap((l) => [`button[aria-label="${l}"]`, `[role="button"][aria-label="${l}"]`]).join(","),
   forwardIconTitle: "ic-fast-forward",
   selectedCounter: 'span[aria-live="polite"]',
+  chatHeaderButton: 'header button, header [role="button"]',
+  menuIconTitle: "ic-more-vert",
+  menuItem: '[role="menuitem"]',
+  selectIconTitle: "ic-check-box",
 };
 
 export interface PhotoGroup {

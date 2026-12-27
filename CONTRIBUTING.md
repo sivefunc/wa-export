@@ -27,6 +27,7 @@ CI runs the same commands on Node 22, 24 and 26, plus `test:firefox` and `test:c
 ```
 entrypoints/wa-main.content.ts    MAIN world: WA-JS + read-only RPC server
 entrypoints/wa-export.content.ts  ISOLATED world: selection tracker, UI, export pipeline
+entrypoints/popup/                the toolbar icon's popup; asks the page to turn on Select messages
 src/page/      ← WhatsApp internals (through WA-JS). Volatile.
 src/dom/       ← WhatsApp page markup (all selectors in selectors.ts). Volatile.
 src/bridge/    postMessage RPC between the two worlds
@@ -41,6 +42,7 @@ Everything outside `src/page/` and `src/dom/` is plain code and shouldn't need c
 1. Reproduce it on **your own test chat**, ideally "Message yourself" or a test group.
 2. Find which side broke:
    - **The Export button doesn't appear, or ticks aren't counted:** the markup changed. Fix `src/dom/selectors.ts` and update the "Live markup facts" comment at its top with the date and WhatsApp version.
+   - **The toolbar icon says it couldn't turn on message selection:** the ⋮ menu changed. Fix its icons in `src/dom/selectors.ts`.
    - **"Can't read WhatsApp's messages":** WA-JS no longer matches WhatsApp. Check for a newer WA-JS release (see "Updating WA-JS" in the README) or fix `src/page/`.
 3. Add a test that reproduces the new markup or model shape: jsdom fixtures in `tests/selection-tracker.test.ts`, raw models in `tests/fixtures/raw-messages.ts`.
 4. Re-run the relevant rows of `docs/live-checklist.md` and update them.
@@ -58,7 +60,7 @@ Settings are environment variables:
 
 These are hard requirements. A PR that breaks one won't be merged.
 
-- **Read-only.** Never send, forward, delete, react to, or mark messages read. Never scroll or load history on the user's behalf.
+- **Read-only.** Never send, forward, delete, react to, or mark messages read. Never scroll or load history on the user's behalf. The only thing it presses in WhatsApp is ⋮ → Select messages, when the user clicks the toolbar icon.
 - **No re-upload requests.** Expired media must stay expired. The guard in `src/page/handlers.ts` blocks WhatsApp's automatic request; don't bypass it.
 - **View-once stays view-once.**
 - **No network, no remote code.** Everything is bundled. Never fetch scripts, never add analytics. The only permission is `storage`. The only downloads are WhatsApp's own: selected media through WA-JS, and for the HTML format the small profile pictures from `*.whatsapp.net` (`GET_AVATARS` refuses any other host).
